@@ -1,0 +1,80 @@
+---
+import outfit from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
+import googleSans from "@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2?url";
+import { LOCALES, localeUrl } from "../i18n/locales";
+import { m } from "../paraglide/messages.js";
+import { seedIdsByHex, themeCss } from "../theme/schemes";
+import { COLOR_MODE_KEY, DEFAULT_SEED, SEED_COLOR_KEY } from "../theme/seeds";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/theme.css";
+import "../styles/motion.css";
+import "../styles/controls.css";
+
+interface Props {
+    // Pages other than the home page (404) say what they are; they are not indexed.
+    title?: string;
+    noindex?: boolean;
+}
+const { locale } = Astro.locals;
+const L = { locale };
+const { title = m.meta_title({}, L), noindex = false } = Astro.props;
+const description = m.meta_description({}, L);
+const url = (path: string) => new URL(path, Astro.site).href;
+const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MODE_KEY, seedKey: SEED_COLOR_KEY };
+---
+
+<!doctype html>
+<html lang={locale}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        {
+            noindex ? (
+                <meta name="robots" content="noindex" />
+            ) : (
+                <>
+                    <link rel="canonical" href={url(localeUrl(locale))} />
+                    {LOCALES.map((l) => (
+                        <link rel="alternate" hreflang={l.code} href={url(localeUrl(l.code))} />
+                    ))}
+                    <link rel="alternate" hreflang="x-default" href={url(localeUrl("en"))} />
+                    <meta property="og:type" content="website" />
+                    <meta property="og:title" content={title} />
+                    <meta property="og:description" content={description} />
+                    <meta property="og:url" content={url(localeUrl(locale))} />
+                </>
+            )
+        }
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="preload" href={googleSans} as="font" type="font/woff2" crossorigin />
+        <style
+            is:inline
+            set:html={`@font-face{font-family:"Google Sans Variable";src:url(${googleSans}) format("woff2-variations");font-weight:400 700;font-display:swap}@font-face{font-family:"Outfit";src:url(${outfit}) format("woff2");font-weight:600;font-display:swap}`}
+        />
+        <style is:inline set:html={themeCss()} />
+        <script is:inline define:vars={{ theme }}>
+            // Before first paint: the stored light/dark preference and seed colour, as PixivBiu
+            // stores them (public/theme-init.js there). src/scripts/theme.ts takes over from here.
+            (() => {
+                const root = document.documentElement;
+                let pref = "system";
+                let seed = "";
+                try {
+                    pref = localStorage.getItem(theme.modeKey) || "system";
+                    seed = (localStorage.getItem(theme.seedKey) || "").toUpperCase();
+                } catch {}
+                const dark = pref === "dark" || (pref !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+                root.classList.add("js");
+                root.classList.toggle("dark", dark);
+                root.style.colorScheme = dark ? "dark" : "light";
+                root.dataset.seed = theme.seeds[seed] || theme.fallback;
+            })();
+        </script>
+    </head>
+    <body>
+        <slot />
+    </body>
+</html>

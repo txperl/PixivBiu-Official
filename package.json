@@ -1,0 +1,27 @@
+{
+    "name": "pixivbiu-official",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro check && astro build",
+        "preview": "bunx wrangler pages dev dist",
+        "check": "biome check --write . && bun run scripts/check-messages.ts",
+        "lint": "biome check ."
+    },
+    "dependencies": {
+        "@astrojs/sitemap": "^3.7.8",
+        "@fontsource-variable/google-sans": "^5.3.5",
+        "@fontsource/outfit": "^5.3.1",
+        "astro": "^7.5.1",
+        "date-fns": "^4.4.0"
+    },
+    "devDependencies": {
+        "@astrojs/check": "^0.9.12",
+        "@biomejs/biome": "^2.6.11",
+        "@inlang/paraglide-js": "^3.5.1",
+        "@inlang/plugin-message-format": "^4.6.4",
+        "@material/material-color-utilities": "0.4.0",
+        "typescript": "~6.0"
+    }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+src/paraglide/
+.DS_Store
+project.inlang/cache/

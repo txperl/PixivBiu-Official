@@ -1,0 +1,337 @@
+---
+import { DOCKER_RUN, LINKS } from "../data/project";
+import { m } from "../paraglide/messages.js";
+import Chevron from "./ui/Chevron.astro";
+import Icon from "./ui/Icon.astro";
+
+const L = { locale: Astro.locals.locale };
+const lines = (text: string) => text.split("\n");
+const GROUPS = [
+    {
+        name: "Desktop",
+        alt: m.download_desktop_alt({}, L),
+        desc: lines(m.download_desktop_desc({}, L)),
+        rows: [
+            { os: "macos", icon: "apple", name: "macOS", desc: m.os_macos_desc({}, L), href: LINKS.latest },
+            { os: "windows", icon: "windows", name: "Windows", desc: m.os_windows_desc({}, L), href: LINKS.latest },
+            { os: "linux", icon: "linux", name: "Linux", desc: "AppImage · deb · rpm · x64", href: LINKS.latest },
+        ],
+    },
+    {
+        name: "Core",
+        alt: "",
+        desc: lines(m.download_core_desc({}, L)),
+        rows: [
+            { icon: "terminal", name: "Core", desc: "macOS / Windows / Linux · x64 / arm64", href: LINKS.latest },
+            { icon: "cube", name: "Docker", desc: m.docker_desc({}, L), href: LINKS.docker, go: m.docker_go({}, L) },
+        ],
+        docker: true,
+    },
+] as const;
+const command = DOCKER_RUN.join("\n");
+// The line to edit, highlighted: where downloads land on the host.
+const volume = '"$PWD/downloads:/downloads"';
+const [before, after] = command.split(volume);
+---
+
+<section id="download" data-reveal>
+    <div class="head-pair">
+        <h2>{m.download_title({}, L)}</h2>
+    </div>
+    <div class="body">
+        {
+            GROUPS.map((g) => (
+                <div class="group">
+                    <div class="intro">
+                        <h3>
+                            {g.name}
+                            {g.alt && <small>{g.alt}</small>}
+                        </h3>
+                        <p>
+                            {g.desc.map((line, i) => (
+                                <>
+                                    {i > 0 && <br />}
+                                    {line}
+                                </>
+                            ))}
+                        </p>
+                    </div>
+                    <div>
+                        <div class="toc">
+                            {g.rows.map((r) => (
+                                <a class="t-learn" data-os={"os" in r ? r.os : undefined} href={r.href} target="_blank" rel="noopener">
+                                    <span class="os-icon">
+                                        <Icon name={r.icon} size={26} />
+                                    </span>
+                                    <span class="name">
+                                        {r.name}
+                                        {"os" in r && <em hidden>{m.your_os({}, L)}</em>}
+                                    </span>
+                                    <span class="desc">{r.desc}</span>
+                                    <span class="go">
+                                        {"go" in r ? r.go : m.download_go({}, L)}
+                                        <Chevron />
+                                    </span>
+                                </a>
+                            ))}
+                        </div>
+                        {"docker" in g && (
+                            <div class="code">
+                                {/* One line: whitespace inside <pre> is content. */}
+                                <pre>{before}<span class="hl">{volume}</span>{after}</pre>
+                                <button type="button" data-copy={DOCKER_RUN.map((l) => l.replace(/ \\$/, "").trim()).join(" ")}>
+                                    <span class="states" data-state="idle">
+                                        <span data-for="idle">{m.copy({}, L)}</span>
+                                        <span data-for="done">
+                                            <Icon name="tick" class="tick" />
+                                            {m.copied({}, L)}
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ))
+        }
+    </div>
+</section>
+
+<script>
+    import { $, $$, onView, reduced, swap } from "../scripts/motion";
+    import { detectPlatform } from "../scripts/platform";
+
+    // The visitor's own platform is marked, and its Download reads in the accent colour.
+    const mine = $<HTMLAnchorElement>(`#download a[data-os="${detectPlatform().id}"]`);
+    if (mine) {
+        mine.classList.add("mine");
+        $("em", mine)?.removeAttribute("hidden");
+    }
+
+    // Each group's rows enter together, staggered.
+    if (!reduced) {
+        for (const toc of $$("#download .toc")) {
+            toc.classList.add("stagger");
+            onView(
+                toc,
+                () => {
+                    const rows = [...toc.children] as HTMLElement[];
+                    rows.forEach((r, i) => {
+                        r.style.transitionDelay = `${i * 70}ms, ${i * 70}ms, 0ms, 0ms`;
+                    });
+                    toc.classList.add("in");
+                    setTimeout(
+                        () => {
+                            for (const r of rows) r.style.transitionDelay = "";
+                        },
+                        700 + rows.length * 70,
+                    );
+                },
+                0.25,
+            );
+        }
+    }
+
+    const copy = $<HTMLButtonElement>("#download [data-copy]");
+    const label = $(".states", copy);
+    let timer: number | undefined;
+    copy.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(copy.dataset.copy ?? "");
+        } catch {
+            return;
+        }
+        swap(label, "done", () => (label.dataset.state = "done"));
+        clearTimeout(timer);
+        timer = window.setTimeout(() => swap(label, "idle", () => (label.dataset.state = "idle")), 1600);
+    });
+</script>
+
+<style>
+    .body {
+        padding: 0 var(--pad) 92px;
+        border-bottom: 1px solid var(--hairline);
+    }
+    .group {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 48px;
+        align-items: start;
+        padding: 34px 0 38px;
+        border-top: 1px solid var(--hairline);
+    }
+    .group:last-child {
+        padding-bottom: 0;
+    }
+    h3 {
+        margin: 0;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+    }
+    h3 small {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted-foreground);
+        letter-spacing: 0;
+    }
+    .intro p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--muted-foreground);
+    }
+    .toc a {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 2.4fr) minmax(0, 4fr) 92px;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 0;
+        border-top: 1px solid var(--hairline);
+        text-decoration: none;
+        color: var(--foreground);
+        transition:
+            padding-left 280ms var(--ease-emphasized),
+            color 150ms;
+    }
+    .toc a:first-child {
+        border-top: 0;
+        padding-top: 2px;
+    }
+    .toc a:hover {
+        padding-left: 10px;
+        color: var(--primary);
+    }
+    .os-icon {
+        color: var(--muted-foreground);
+        display: inline-flex;
+        transition: color 150ms;
+    }
+    .toc a:hover .os-icon {
+        color: var(--primary);
+    }
+    .name {
+        font-weight: 500;
+        font-size: clamp(22px, 2.3vw, 30px);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+    .name em {
+        margin-left: 12px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        font-family: var(--font-sans);
+        font-size: 11.5px;
+        font-style: normal;
+        font-weight: 500;
+        letter-spacing: 0;
+        vertical-align: 0.5em;
+    }
+    .desc {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--muted-foreground);
+    }
+    .go {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        min-width: 64px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    .toc a.mine .go {
+        color: var(--primary);
+    }
+    .toc.stagger a {
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+            opacity 420ms var(--ease-standard),
+            transform 600ms var(--ease-emphasized),
+            padding-left 280ms var(--ease-emphasized),
+            color 150ms;
+    }
+    .toc.stagger.in a {
+        opacity: 1;
+        transform: none;
+    }
+
+    .code {
+        position: relative;
+        margin-top: 22px;
+        border-radius: 12px;
+        background: var(--inverse-surface);
+        color: var(--inverse-on-surface);
+    }
+    pre {
+        margin: 0;
+        padding: 18px 20px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.8;
+        overflow-x: auto;
+    }
+    .hl {
+        color: var(--accent);
+    }
+    :global(.dark) .hl {
+        color: var(--primary-container);
+    }
+    .code button {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        height: 26px;
+        min-width: 68px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--inverse-on-surface) 14%, transparent);
+        color: inherit;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background-color 150ms;
+    }
+    .code button:hover {
+        background: color-mix(in srgb, var(--inverse-on-surface) 22%, transparent);
+    }
+    .code .states {
+        justify-content: center;
+    }
+
+    @media (max-width: 960px) {
+        .group {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+            padding-top: 28px;
+        }
+        .intro br {
+            display: none;
+        }
+        .toc a {
+            grid-template-columns: 32px minmax(0, 1fr) auto;
+        }
+        .toc a:first-child {
+            padding-top: 0;
+        }
+        .desc {
+            grid-row: 2;
+            grid-column: 2 / -1;
+            font-size: 13px;
+        }
+        pre {
+            padding-top: 48px;
+            font-size: 11.5px;
+        }
+    }
+</style>

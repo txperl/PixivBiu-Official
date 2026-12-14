@@ -1,0 +1,13 @@
+---
+// The primary call to action. It names the visitor's own platform once the script knows it.
+import { LINKS } from "../../data/project";
+import { m } from "../../paraglide/messages.js";
+import Icon from "./Icon.astro";
+
+const L = { locale: Astro.locals.locale };
+---
+
+<a class="ink-btn" href={LINKS.latest} target="_blank" rel="noopener">
+    <Icon name="download" size={16} />
+    <span data-dl-label>{m.cta_desktop({}, L)}</span>
+</a>

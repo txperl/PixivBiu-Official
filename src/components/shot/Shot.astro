@@ -1,0 +1,118 @@
+---
+import { m } from "../../paraglide/messages.js";
+import SearchMock from "./SearchMock.astro";
+import ViewerMock from "./ViewerMock.astro";
+
+const L = { locale: Astro.locals.locale };
+const tabs = [
+    { value: "search", label: m.nav_search({}, L) },
+    { value: "filter", label: m.filter_section_general({}, L) },
+    { value: "viewer", label: m.shot_tab_viewer({}, L) },
+];
+---
+
+<section class="shot enter" style="--i:2" aria-label={m.shot_label({}, L)}>
+    <div class="bar">
+        <div class="section-tabs" id="shotTabs" role="tablist">
+            <span class="pill" aria-hidden="true"></span>
+            {
+                tabs.map((t, i) => (
+                    <button type="button" role="tab" data-value={t.value} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
+                        <span>{t.label}</span>
+                    </button>
+                ))
+            }
+        </div>
+    </div>
+    <div class="screen" id="shotFrame" data-view="search">
+        <SearchMock />
+        <ViewerMock />
+    </div>
+</section>
+
+<script>
+    import { $, $$ } from "../../scripts/motion";
+    import { mountPill } from "../../scripts/pill";
+
+    const tabs = $("#shotTabs");
+    const frame = $("#shotFrame");
+    const buttons = $$<HTMLButtonElement>("button", tabs);
+    mountPill(tabs, "aria-selected", (view) => {
+        frame.dataset.view = view;
+        for (const b of buttons) b.tabIndex = b.dataset.value === view ? 0 : -1;
+    });
+    // ← → move between views.
+    tabs.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        if (i < 0) return;
+        const next = buttons[(i + (e.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+        next?.focus();
+        next?.click();
+        e.preventDefault();
+    });
+</script>
+
+<style>
+    .shot {
+        padding: 28px var(--pad) 52px;
+        border-bottom: 1px solid var(--hairline);
+    }
+    .bar {
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .screen {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--surface-mid);
+        border: 1px solid var(--hairline-strong);
+        box-shadow:
+            0 1px 2px rgb(24 14 10 / 0.04),
+            0 14px 32px -16px rgb(24 14 10 / 0.12),
+            0 38px 80px -34px rgb(24 14 10 / 0.16);
+        isolation: isolate;
+        /* The mocks are drawn on a 1280×800 grid; --u is one unit of it at the frame's width. */
+        container-type: inline-size;
+    }
+    :global(.dark) .screen {
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.28),
+            0 26px 68px -22px rgb(0 0 0 / 0.68);
+    }
+    .screen > :global(.mock) {
+        --u: calc(100cqw / 1280);
+        position: absolute;
+        inset: 0;
+        transform-origin: 100% 0;
+        transition:
+            opacity 360ms var(--ease-standard),
+            transform 900ms var(--ease-emphasized),
+            visibility 0s;
+    }
+    /* The filter view zooms into the search page's filter panel. */
+    .screen[data-view="filter"] > :global(.search) {
+        transform: scale(1.45);
+    }
+    .screen[data-view="viewer"] > :global(.search),
+    .screen:not([data-view="viewer"]) > :global(.viewer) {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            opacity 360ms var(--ease-standard),
+            transform 900ms var(--ease-emphasized),
+            visibility 0s 360ms;
+    }
+
+    @media (max-width: 960px) {
+        .shot {
+            padding-bottom: 36px;
+        }
+    }
+</style>

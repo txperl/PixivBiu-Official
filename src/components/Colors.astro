@@ -1,0 +1,225 @@
+---
+// The seven theme colours. Hovering a swatch previews it on the whole page, clicking keeps it; the
+// Appearance control picks light, dark or the system's, as in PixivBiu's Settings.
+import { m } from "../paraglide/messages.js";
+import { SEEDS, type SeedId } from "../theme/seeds";
+
+const { locale } = Astro.locals;
+const L = { locale };
+const NAMES = {
+    terracotta: m.settings_seed_color_terracotta,
+    amber: m.settings_seed_color_amber,
+    pine: m.settings_seed_color_pine,
+    teal: m.settings_seed_color_teal,
+    lapis: m.settings_seed_color_lapis,
+    aster: m.settings_seed_color_aster,
+    azalea: m.settings_seed_color_azalea,
+} satisfies Record<SeedId, unknown>;
+const name = (id: SeedId, loc: typeof locale) => NAMES[id]({}, { locale: loc });
+const MODES = [
+    ["system", m.settings_color_mode_system({}, L)],
+    ["light", m.settings_color_mode_light({}, L)],
+    ["dark", m.settings_color_mode_dark({}, L)],
+];
+const [line1, line2] = m.colors_title({}, L).split("\n");
+---
+
+<section id="colors" data-reveal>
+    <div class="head-pair">
+        <h2>{line1}<br />{line2}</h2>
+        <div class="tools">
+            <div class="segmented" id="modeSegmented" role="group" aria-label={m.settings_color_mode({}, L)} data-theme-control data-theme-motion>
+                <span class="pill" aria-hidden="true"></span>
+                {MODES.map(([v, label]) => <button type="button" data-value={v} aria-pressed="false">{label}</button>)}
+            </div>
+        </div>
+    </div>
+    <div class="swatches" id="colorWall" role="radiogroup" aria-label={m.settings_seed_color({}, L)}>
+        {
+            SEEDS.map((s) => (
+                <button type="button" class="swatch" role="radio" aria-checked="false" data-seed={s.id}>
+                    <b>{name(s.id, locale)}</b>
+                    <small>
+                        {locale === "ja" ? s.romaji : <span lang="ja">{name(s.id, "ja")}</span>} · {s.hex}
+                    </small>
+                </button>
+            ))
+        }
+    </div>
+</section>
+
+<script>
+    import { $ } from "../scripts/motion";
+    import { mountPill } from "../scripts/pill";
+    import {
+        endPreview,
+        getState,
+        type Preference,
+        previewSeed,
+        setPreference,
+        setSeed,
+        subscribe,
+    } from "../scripts/theme";
+    import { SEEDS, type SeedId } from "../theme/seeds";
+
+    const wall = $("#colorWall");
+    const swatches = [...wall.children] as HTMLElement[];
+    const isSeed = (v: unknown): v is SeedId => SEEDS.some((s) => s.id === v);
+    // The mark stays on the kept colour while another one is previewed.
+    subscribe((s) => {
+        for (const b of swatches) b.setAttribute("aria-checked", String(b.dataset.seed === s.saved));
+    });
+
+    // Hovering previews a colour, clicking keeps it. While a crossfade runs, its overlay takes the
+    // pointer: no :hover, no cursor, and clicks land on the root. So the swatch under the pointer is
+    // found by geometry, and it drives the hover look, the cursor, the preview and the click.
+    const root = document.documentElement;
+    let px = -1;
+    let py = -1;
+    let over: string | null = null;
+    let shown: string | null = null;
+    const under = (): string | null => {
+        const r = wall.getBoundingClientRect();
+        if (px < r.left || px >= r.right || py < r.top || py >= r.bottom) return null;
+        return swatches.find((b) => px < b.getBoundingClientRect().right)?.dataset.seed ?? null;
+    };
+    const look = (seed: string | null) => {
+        if (seed === over) return;
+        over = seed;
+        for (const b of swatches) b.classList.toggle("is-over", b.dataset.seed === seed);
+        root.toggleAttribute("data-wall-over", !!seed);
+    };
+    const track = () => {
+        const seed = under();
+        look(seed);
+        if (seed === shown) return;
+        shown = seed;
+        if (isSeed(seed)) previewSeed(seed);
+        else endPreview();
+    };
+    document.addEventListener(
+        "pointermove",
+        (e) => {
+            if (e.pointerType !== "mouse") return;
+            px = e.clientX;
+            py = e.clientY;
+            track();
+        },
+        { passive: true },
+    );
+    root.addEventListener("pointerleave", () => {
+        px = py = -1;
+        track();
+    });
+    // Only a moving pointer previews: a wall scrolled under a still pointer updates the hover look
+    // and leaves the page's colours alone.
+    addEventListener("scroll", () => px >= 0 && look(under()), { passive: true });
+    document.addEventListener("click", (e) => {
+        let seed = (e.target as Element).closest?.<HTMLElement>(".swatch")?.dataset.seed ?? null;
+        if (!seed && (e as PointerEvent).pointerType === "mouse") {
+            px = e.clientX;
+            py = e.clientY;
+            seed = under();
+        }
+        if (isSeed(seed)) setSeed(seed);
+    });
+
+    const setMode = mountPill($("#modeSegmented"), "aria-pressed", (v) => setPreference(v as Preference));
+    setMode(getState().preference);
+    subscribe((s) => setMode(s.preference));
+</script>
+
+<style>
+    .tools {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 24px;
+    }
+    .segmented {
+        margin-bottom: 2px;
+    }
+    .swatches {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+    }
+    /* Each swatch shows the primary its seed gives in the current mode, labelled in onPrimary
+       (theme CSS from src/theme/schemes.ts). */
+    .swatch {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 3px;
+        height: clamp(204px, 23vw, 280px);
+        padding: 20px 16px;
+        border: 0;
+        cursor: pointer;
+        background-color: var(--swatch);
+        color: var(--swatch-ink);
+        text-align: left;
+        font-family: inherit;
+        transition: filter 180ms var(--ease-standard);
+    }
+    /* Hover is set by the pointer tracker, so it survives a running crossfade. */
+    .swatch.is-over {
+        filter: brightness(1.05);
+    }
+    :global(:root[data-wall-over]) {
+        cursor: pointer;
+    }
+    .swatch + .swatch {
+        border-left: 1px solid color-mix(in srgb, var(--background) 62%, transparent);
+    }
+    b {
+        font-weight: 500;
+        font-size: clamp(15px, 1.4vw, 19px);
+        line-height: 1.3;
+    }
+    small {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        opacity: 0.84;
+        white-space: nowrap;
+    }
+    /* The kept colour carries a dot. */
+    .swatch::after {
+        content: "";
+        position: absolute;
+        top: 18px;
+        left: 16px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--swatch-ink);
+        transform: scale(0);
+        transition: transform 300ms var(--ease-spring);
+    }
+    .swatch[aria-checked="true"]::after {
+        transform: scale(1);
+    }
+
+    @media (max-width: 960px) {
+        .tools {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .swatches {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .swatch {
+            min-width: 0;
+            height: 132px;
+            padding: 12px;
+            overflow: hidden;
+        }
+        b {
+            font-size: 15px;
+        }
+        small {
+            display: none;
+        }
+    }
+</style>

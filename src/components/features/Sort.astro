@@ -1,0 +1,200 @@
+---
+import { compact, WORKS } from "../../data/works";
+import { ago, number } from "../../i18n/format";
+import { split } from "../../i18n/split";
+import { m } from "../../paraglide/messages.js";
+import Cell from "../ui/Cell.astro";
+
+const { locale } = Astro.locals;
+const L = { locale };
+// Every row carries all three figures; the list's data-sort shows one. The script only reorders.
+const rows = [...WORKS].sort((x, y) => y.bookmarks - x.bookmarks);
+const SORTS = [
+    { k: "b", label: m.sort_by_bookmarks({}, L), name: m.sort_name_bookmarks({}, L) },
+    { k: "v", label: m.sort_by_views({}, L), name: m.sort_name_views({}, L) },
+    { k: "d", label: m.sort_by_latest({}, L), name: m.sort_name_posted({}, L) },
+];
+const status = split((i) => m.sort_status(i, L), ["by"]);
+---
+
+<Cell span="half" edge="l" title={m.sort_title({}, L)} desc={m.sort_desc({}, L)}>
+    <div class="tray" id="sortTray">
+        <div class="tray-head">
+            <div class="mini-seg" role="group" aria-label={m.sort_label({}, L)}>
+                {
+                    SORTS.map((s, i) => (
+                        <button type="button" data-sort={s.k} data-name={s.name} aria-pressed={i === 0}>
+                            {s.label}
+                        </button>
+                    ))
+                }
+            </div>
+            <span class="tray-meta">{m.sort_meta({}, L)}</span>
+        </div>
+        <div class="rank-list" data-sort="b">
+            {
+                rows.map((w) => (
+                    <div class="rank-row" data-id={w.id} data-b={w.bookmarks} data-v={w.views} data-d={w.age}>
+                        <span class="rank-num" />
+                        <span class="thumb">
+                            <img src={w.thumb.src} alt="" width="34" height="34" loading="lazy" />
+                        </span>
+                        <div class="rank-info">
+                            <b lang="ja">{w.title}</b>
+                            <span lang="ja">{w.artist}</span>
+                        </div>
+                        <div class="rank-stat">
+                            <span data-k="b">
+                                {number(w.bookmarks, locale)}
+                                <small>{m.stat_bookmarks({}, L)}</small>
+                            </span>
+                            <span data-k="v">
+                                {compact(w.views)}
+                                <small>{m.stat_views({}, L)}</small>
+                            </span>
+                            <span data-k="d">
+                                {ago(w.age, locale)}
+                                <small>{m.stat_posted({}, L)}</small>
+                            </span>
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+        <div class="tray-foot">
+            <span>{status[0]}<strong data-sort-name>{SORTS[0]?.name}</strong>{status[2]}</span>
+            <span class="tray-meta">{m.sort_no_premium({}, L)}</span>
+        </div>
+    </div>
+</Cell>
+
+<script>
+    import { $, $$, EASE, reduced, swapText } from "../../scripts/motion";
+
+    const tray = $("#sortTray");
+    const list = $(".rank-list", tray);
+    const seg = $(".mini-seg", tray);
+    const name = $("[data-sort-name]", tray);
+    const shown = () => $$(".rank-row", list).filter((r) => r.offsetParent !== null);
+
+    seg.addEventListener("click", (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>("[data-sort]");
+        const by = b?.dataset.sort;
+        if (!b || !by || by === list.dataset.sort) return;
+        const before = new Map(shown().map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
+        const key = (r: HTMLElement) => Number(r.dataset[by]);
+        // Bookmarks and views: most first. Posted: newest (fewest minutes ago) first.
+        const rows = $$(".rank-row", list).sort((x, y) => (by === "d" ? key(x) - key(y) : key(y) - key(x)));
+        list.append(...rows);
+        list.dataset.sort = by;
+        for (const x of $$("button", seg)) x.setAttribute("aria-pressed", String(x === b));
+        swapText(name, b.dataset.name ?? "");
+        if (reduced) return;
+        // Rows that stay slide to their new place; rows that arrive rise in.
+        shown().forEach((r, i) => {
+            const t0 = before.get(r.dataset.id);
+            const t1 = r.getBoundingClientRect().top;
+            if (t0 == null) {
+                r.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], {
+                    duration: 460,
+                    delay: 70 * i,
+                    easing: EASE,
+                    fill: "backwards",
+                });
+            } else if (Math.abs(t0 - t1) > 1) {
+                r.style.zIndex = "1";
+                r.animate([{ transform: `translateY(${t0 - t1}px)` }, { transform: "none" }], {
+                    duration: 560,
+                    easing: EASE,
+                }).onfinish = () => {
+                    r.style.zIndex = "";
+                };
+            }
+        });
+    });
+</script>
+
+<style>
+    /* The top three rows show, numbered. */
+    .rank-list {
+        position: relative;
+        display: grid;
+        padding-bottom: 14px;
+        counter-reset: rank;
+    }
+    .rank-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--hairline);
+        background: var(--surface-low);
+        counter-increment: rank;
+    }
+    .rank-row:nth-child(n + 4) {
+        display: none;
+    }
+    .rank-row:first-child {
+        padding-top: 2px;
+        border-top-color: transparent;
+    }
+    .rank-row:nth-child(3) {
+        padding-bottom: 0;
+    }
+    .rank-num {
+        width: 14px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--outline);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .rank-num::before {
+        content: counter(rank);
+    }
+    .rank-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .rank-info b {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .rank-info span {
+        display: block;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--muted-foreground);
+    }
+    .rank-stat {
+        min-width: 64px;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--primary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .rank-list:not([data-sort="b"]) [data-k="b"],
+    .rank-list:not([data-sort="v"]) [data-k="v"],
+    .rank-list:not([data-sort="d"]) [data-k="d"] {
+        display: none;
+    }
+    .rank-stat small {
+        display: block;
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        font-weight: 400;
+        color: var(--muted-foreground);
+    }
+</style>

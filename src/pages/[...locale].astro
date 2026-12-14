@@ -1,0 +1,16 @@
+---
+import Home from "../components/Home.astro";
+import { LOCALES, type Locale } from "../i18n/locales";
+import Base from "../layouts/Base.astro";
+
+export function getStaticPaths() {
+    return LOCALES.map((l) => ({ params: { locale: l.path || undefined }, props: { locale: l.code } }));
+}
+
+const { locale } = Astro.props as { locale: Locale };
+Astro.locals.locale = locale;
+---
+
+<Base>
+    <Home />
+</Base>

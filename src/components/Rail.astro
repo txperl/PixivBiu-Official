@@ -1,0 +1,133 @@
+---
+import logo from "../assets/logo.png";
+import { LINKS } from "../data/project";
+import { localeUrl } from "../i18n/locales";
+import { m } from "../paraglide/messages.js";
+import LangMenu from "./LangMenu.astro";
+
+const { locale } = Astro.locals;
+const L = { locale };
+---
+
+<header class="rail">
+    <a class="brand" href={localeUrl(locale)}>
+        <img class="logo" src={logo.src} alt="" width="22" height="22" />
+        <span class="wordmark">PixivBiu</span>
+    </a>
+    <nav>
+        <a class="link" href="#features">{m.nav_features({}, L)}</a>
+        <a class="link keep repo" href={LINKS.repo} target="_blank" rel="noopener">GitHub</a>
+        <a class="link dl keep" href="#download">{m.nav_download({}, L)}</a>
+        <LangMenu id="railLang" />
+    </nav>
+</header>
+
+<script>
+    import { $, $$ } from "../scripts/motion";
+
+    
+    const rail = $(".rail");
+    // Once the opening scrolls away, the rail shows its logo and Download turns primary.
+    new IntersectionObserver((es) => rail.classList.toggle("past", !es[0]?.isIntersecting), {
+        rootMargin: "-56px 0px 0px 0px",
+    }).observe($(".opening"));
+    // The link of the section in view reads as active.
+    const io = new IntersectionObserver(
+        (es) => {
+            for (const e of es) $(`.rail .link[href="#${e.target.id}"]`)?.classList.toggle("is-active", e.isIntersecting);
+        },
+        { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const a of $$<HTMLAnchorElement>(".rail .link[href^='#']")) {
+        const target = document.querySelector(a.hash);
+        if (target) io.observe(target);
+    }
+</script>
+
+<style>
+    .rail {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 56px;
+        padding: 0 var(--pad);
+        background: color-mix(in srgb, var(--background) 96%, transparent);
+        border-bottom: 1px solid var(--hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .brand {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        color: var(--foreground);
+        font-size: 17px;
+    }
+    /* The logo joins the wordmark once the opening scrolls away. */
+    .logo {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        opacity: 0;
+        transform: scale(0.6);
+        margin-right: -31px;
+        transition:
+            opacity 260ms var(--ease-standard),
+            transform 460ms var(--ease-spring),
+            margin 420ms var(--ease-emphasized);
+    }
+    .past .logo {
+        opacity: 1;
+        transform: none;
+        margin-right: 0;
+    }
+    nav {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+    }
+    .link {
+        position: relative;
+        font-size: 13.5px;
+        color: var(--muted-foreground);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 160ms var(--ease-standard);
+    }
+    .link:hover,
+    .link.is-active {
+        color: var(--foreground);
+    }
+    /* Download sits last and, once the opening is behind, reads as the page's primary button. */
+    .link.dl {
+        margin: 0 -11px;
+        padding: 5px 11px;
+        border-radius: 9999px;
+        transition:
+            color 260ms var(--ease-standard),
+            background-color 320ms var(--ease-standard);
+    }
+    .past .link.dl {
+        color: var(--primary-foreground);
+        background: var(--primary);
+    }
+    .past .link.dl:hover {
+        color: var(--primary-foreground);
+        background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+    }
+    @media (max-width: 960px) {
+        .link:not(.keep) {
+            display: none;
+        }
+    }
+    /* Phones keep Download and the language menu; GitHub stays reachable in the closing and the footer. */
+    @media (max-width: 480px) {
+        .repo {
+            display: none;
+        }
+    }
+</style>

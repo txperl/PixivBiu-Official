@@ -1,0 +1,318 @@
+/* Controls shared across sections: PixivBiu's own (SectionTabs, Segmented) and the demos' trays. */
+
+.ink-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+        opacity 160ms var(--ease-standard),
+        transform 200ms var(--ease-spring);
+}
+.ink-btn:hover {
+    opacity: 0.9;
+}
+.ink-btn:active {
+    transform: scale(0.97);
+}
+.ink-btn svg {
+    width: 16px;
+    height: 16px;
+    margin-left: -3px;
+}
+.quiet-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition: color 150ms;
+}
+.quiet-link:hover {
+    color: var(--foreground);
+}
+
+/* PixivBiu's SectionTabs: text tabs over a spring-sliding pill. */
+.section-tabs {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    margin: -4px;
+}
+.section-tabs .pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: 36px;
+    border-radius: 9999px;
+    background: var(--secondary);
+    pointer-events: none;
+    transition:
+        transform 400ms var(--ease-spring-soft),
+        width 400ms var(--ease-spring-soft);
+    will-change: transform, width;
+}
+.section-tabs button {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: color 200ms var(--ease-standard);
+}
+.section-tabs button:hover:not([aria-selected="true"]) {
+    color: var(--foreground);
+}
+.section-tabs button[aria-selected="true"] {
+    color: var(--secondary-foreground);
+}
+.section-tabs button > span {
+    display: inline-block;
+    transition: transform 400ms var(--ease-spring-soft);
+}
+.section-tabs button:active > span {
+    transform: scale(0.94);
+    transition-duration: 140ms;
+}
+
+/* PixivBiu's Segmented control: a muted track and a raised pill. */
+.segmented {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--muted);
+}
+.segmented .pill {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: calc(100% - 6px);
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.08),
+        0 0 0 1px color-mix(in srgb, var(--foreground) 5%, transparent);
+    pointer-events: none;
+    transition:
+        transform 220ms var(--ease-emphasized),
+        width 220ms var(--ease-emphasized);
+    will-change: transform, width;
+}
+.segmented button {
+    position: relative;
+    z-index: 1;
+    height: 30px;
+    min-width: 56px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 180ms var(--ease-emphasized);
+}
+.segmented button:hover,
+.segmented button[aria-pressed="true"] {
+    color: var(--foreground);
+}
+
+/* ---------- Demo trays ---------- */
+.tray {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: var(--surface-low);
+    border: 1px solid var(--hairline);
+    transition:
+        border-color 240ms var(--ease-standard),
+        box-shadow 320ms var(--ease-standard);
+}
+.tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    min-height: 31px;
+}
+.tray-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.tray-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 43px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+}
+.tray-foot strong {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-seg {
+    display: inline-flex;
+    padding: 2.5px;
+    gap: 2px;
+    border-radius: 9999px;
+    background: var(--muted);
+}
+.mini-seg button {
+    height: 26px;
+    padding: 0 11px;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 180ms var(--ease-emphasized),
+        color 180ms,
+        box-shadow 180ms;
+}
+.mini-seg button:hover {
+    color: var(--foreground);
+}
+.mini-seg button[aria-pressed="true"] {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.small-btn {
+    height: 28px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        opacity 150ms,
+        transform 180ms var(--ease-spring),
+        background-color 200ms;
+}
+.small-btn:hover {
+    opacity: 0.9;
+}
+.small-btn:active {
+    transform: scale(0.96);
+}
+.small-btn[disabled] {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    cursor: default;
+    opacity: 1;
+}
+.small-btn.ghost {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+}
+.text-btn {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* A label with two states written out (data-state on the wrapper picks one); the done state can
+   lead with a tick. */
+.states {
+    display: inline-flex;
+    align-items: center;
+}
+.states > [data-for] {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.states:not([data-state="done"]) > [data-for="done"],
+.states[data-state="done"] > [data-for="idle"] {
+    display: none;
+}
+.states .tick {
+    width: 12px;
+    height: 12px;
+}
+
+.thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--surface-high);
+}
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 960px) {
+    .tray {
+        padding: 18px;
+    }
+}
+@media (max-width: 420px) {
+    .mini-seg button {
+        padding: 0 9px;
+    }
+}

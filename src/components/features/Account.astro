@@ -1,0 +1,45 @@
+---
+import { m } from "../../paraglide/messages.js";
+import Cell from "../ui/Cell.astro";
+import Icon from "../ui/Icon.astro";
+
+const L = { locale: Astro.locals.locale };
+---
+
+<Cell span="third" sep title={m.account_title({}, L)} desc={m.account_desc({}, L)}>
+    <div class="badge">
+        <span class="icon"><Icon name="shield" /></span>
+        <div class="note"><b>{m.account_direct({}, L)}</b><span>{m.account_proxy({}, L)}</span></div>
+    </div>
+</Cell>
+
+<style>
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        flex-shrink: 0;
+    }
+    .note {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted-foreground);
+        line-height: 1.55;
+    }
+    .note b {
+        display: block;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--foreground);
+    }
+</style>

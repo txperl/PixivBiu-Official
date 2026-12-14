@@ -1,0 +1,110 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.65;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+::selection {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+}
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+p,
+h2,
+h3 {
+    text-wrap: pretty;
+}
+
+.wordmark {
+    font-family: var(--font-brand);
+    font-weight: 600;
+    letter-spacing: -0.0125em;
+    line-height: 1;
+    user-select: none;
+}
+
+.frame {
+    max-width: var(--frame);
+    margin: 0 auto;
+    border-left: 1px solid var(--hairline);
+    border-right: 1px solid var(--hairline);
+    min-height: 100vh;
+}
+
+/* Sections land below the sticky rail. */
+main > section[id] {
+    scroll-margin-top: 56px;
+}
+
+/* Section heads: a heading and, at its right, the section's controls. */
+.head-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 36px;
+    align-items: end;
+    padding: 92px var(--pad) 40px;
+}
+.head-pair h2 {
+    margin: 0;
+    font-size: clamp(28px, 3.3vw, 38px);
+    font-weight: 500;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+}
+
+/* The opening and the closing share the logo-and-title block and the call-to-action row. */
+.brand-id {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.brand-id img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    box-shadow: 0 10px 26px -12px rgb(242 85 143 / 0.3);
+}
+.cta-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+    :root {
+        --pad: 24px;
+    }
+    .frame {
+        border: none;
+    }
+    .head-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding-top: 64px;
+    }
+}
+
+/* Text in another language than the page (artwork titles are Japanese) takes that language's
+   CJK fonts. */
+[lang]:not(html, code) {
+    font-family: var(--font-sans);
+}

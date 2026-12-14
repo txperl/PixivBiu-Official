@@ -1,0 +1,54 @@
+---
+import logo from "../assets/logo.png";
+import { LOCALES, localeUrl } from "../i18n/locales";
+import Base from "../layouts/Base.astro";
+import { m } from "../paraglide/messages.js";
+
+// One page for every address that doesn't exist: it can't know the visitor's language, so it offers
+// all four home pages, each in its own language.
+Astro.locals.locale = "en";
+---
+
+<Base title={`PixivBiu — ${m.notfound_title({}, { locale: "en" })}`} noindex>
+    <main class="lost">
+        <img src={logo.src} alt="" width="56" height="56" />
+        <ul>
+            {
+                LOCALES.map((l) => (
+                    <li lang={l.code}>
+                        <p>{m.notfound_title({}, { locale: l.code })}</p>
+                        <a href={localeUrl(l.code)}>{m.notfound_back({}, { locale: l.code })}</a>
+                    </li>
+                ))
+            }
+        </ul>
+    </main>
+</Base>
+
+<style>
+    .lost {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 120px 24px;
+    }
+    img {
+        border-radius: 14px;
+    }
+    ul {
+        margin: 36px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 22px;
+    }
+    p {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+    }
+    a {
+        font-size: 14px;
+        color: var(--primary);
+        text-decoration: none;
+    }
+</style>

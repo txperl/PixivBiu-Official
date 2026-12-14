@@ -1,0 +1,182 @@
+---
+import { around, split } from "../../i18n/split";
+import { m } from "../../paraglide/messages.js";
+import Cell from "../ui/Cell.astro";
+import Icon from "../ui/Icon.astro";
+
+const L = { locale: Astro.locals.locale };
+const TAGS = m.tags_list({}, L).split(",");
+const ON = new Set([TAGS[0], TAGS[3]]);
+const count = m.tags_count({ count: ON.size }, L);
+const [pre, , mid, , post] = split((i) => m.tags_hint(i, L), ["visibility", "tags"]);
+const [countPre, countPost] = around(count, String(ON.size));
+---
+
+<Cell span="half" edge="r" sep title={m.tags_title({}, L)} desc={m.tags_desc({}, L)}>
+    <div class="tray" id="tagsTray" data-public={m.bookmark_public({}, L)} data-private={m.bookmark_private({}, L)}>
+        <div class="tray-head">
+            <div class="mini-seg" role="group" aria-label={m.tags_visibility({}, L)}>
+                <button type="button" data-vis="public" aria-pressed="true">{m.bookmark_public({}, L)}</button>
+                <button type="button" data-vis="private" aria-pressed="false">{m.bookmark_private({}, L)}</button>
+            </div>
+            <span class="tray-meta">{m.tags_max({}, L)}</span>
+        </div>
+        <div class="input" data-placeholder={m.tags_placeholder({}, L)}><span data-text>{[...ON].join("　")}</span><i></i></div>
+        <p class="suggest">{m.tags_suggest({}, L)}</p>
+        <div class="chips">
+            {
+                TAGS.map((t) => (
+                    <button type="button" class="chip" data-tag={t} aria-pressed={ON.has(t)}>
+                        <Icon name="tag" size={12} />
+                        {t}
+                    </button>
+                ))
+            }
+        </div>
+        <div class="tray-foot">
+            <span data-hint
+                >{pre}<span data-v>{m.bookmark_public({}, L)}</span>{mid}<span data-count-pre>{countPre}</span><span data-n
+                    >{ON.size}</span
+                ><span data-count-post>{countPost}</span>{post}</span
+            >
+            <button type="button" class="small-btn" data-save>
+                <span class="states" data-state="idle">
+                    <span data-for="idle">{m.tags_save({}, L)}</span>
+                    <span data-for="done"><Icon name="tick" class="tick" />{m.tags_saved({}, L)}</span>
+                </span>
+            </button>
+        </div>
+    </div>
+</Cell>
+
+<script>
+    import { pageLocale } from "../../i18n/locales";
+    import { around } from "../../i18n/split";
+    import { m } from "../../paraglide/messages.js";
+    import { $, $$, popNumber, swap, swapText } from "../../scripts/motion";
+
+    const L = { locale: pageLocale() };
+    const tray = $("#tagsTray");
+    const chips = $$<HTMLButtonElement>(".chip", tray);
+    const seg = $(".mini-seg", tray);
+    const input = $("[data-text]", tray);
+    const placeholder = $(".input", tray).dataset.placeholder ?? "";
+    const vWord = $("[data-v]", tray);
+    const nCount = $("[data-n]", tray);
+    const save = $<HTMLButtonElement>("[data-save]", tray);
+    const label = $(".states", save);
+    const on = new Set(chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.tag));
+    let vis = "public";
+
+    function render(): void {
+        for (const c of chips) c.setAttribute("aria-pressed", String(on.has(c.dataset.tag)));
+        input.textContent = on.size ? [...on].join("　") : placeholder;
+        input.classList.toggle("placeholder", on.size === 0);
+        for (const b of $$("button", seg)) b.setAttribute("aria-pressed", String(b.dataset.vis === vis));
+        swapText(vWord, tray.dataset[vis] ?? "");
+        // The words around the number follow its plural form.
+        const [pre, post] = around(m.tags_count({ count: on.size }, L), String(on.size));
+        $("[data-count-pre]", tray).textContent = pre;
+        $("[data-count-post]", tray).textContent = post;
+        popNumber(nCount, on.size);
+    }
+    for (const c of chips) {
+        c.addEventListener("click", () => {
+            const t = c.dataset.tag;
+            if (on.has(t)) on.delete(t);
+            else if (on.size < 10) on.add(t);
+            render();
+        });
+    }
+    seg.addEventListener("click", (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>("[data-vis]");
+        if (!b?.dataset.vis) return;
+        vis = b.dataset.vis;
+        render();
+    });
+    save.addEventListener("click", () => {
+        swap(label, "done", () => (label.dataset.state = "done"));
+        save.disabled = true;
+        setTimeout(() => {
+            swap(label, "idle", () => (label.dataset.state = "idle"));
+            save.disabled = false;
+        }, 1500);
+    });
+</script>
+
+<style>
+    [data-save] {
+        min-width: 62px;
+    }
+    .input {
+        height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 1px;
+        border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+        border-radius: 8px;
+        background: var(--background);
+        color: var(--foreground);
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    .input .placeholder {
+        color: var(--muted-foreground);
+    }
+    .input i {
+        flex-shrink: 0;
+        width: 1.5px;
+        height: 14px;
+        background: var(--primary);
+        animation: caret-blink 1s steps(1) infinite;
+    }
+    @keyframes caret-blink {
+        50% {
+            opacity: 0;
+        }
+    }
+    .suggest {
+        margin: 14px 0 0;
+        font-size: 11.5px;
+        color: var(--muted-foreground);
+    }
+    .chips {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+    .chip {
+        height: 28px;
+        padding: 0 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: none;
+        border-radius: 9999px;
+        background: var(--surface-highest);
+        color: var(--muted-foreground);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        transition:
+            background-color 160ms,
+            color 160ms;
+    }
+    .chip:hover {
+        color: var(--foreground);
+    }
+    .chip[aria-pressed="true"] {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    /* A chosen tag leads with the tag mark. */
+    .chip[aria-pressed="false"] :global(svg) {
+        display: none;
+    }
+    [data-hint] {
+        white-space: nowrap;
+    }
+</style>

@@ -1,0 +1,33 @@
+---
+import Closing from "./Closing.astro";
+import Colors from "./Colors.astro";
+import Download from "./Download.astro";
+import Faq from "./Faq.astro";
+import Features from "./Features.astro";
+import Footer from "./Footer.astro";
+import Opening from "./Opening.astro";
+import Rail from "./Rail.astro";
+import Shot from "./shot/Shot.astro";
+import Years from "./Years.astro";
+---
+
+<div class="frame">
+    <Rail />
+    <main>
+        <Opening />
+        <Shot />
+        <Features />
+        <Colors />
+        <Years />
+        <Download />
+        <Faq />
+        <Closing />
+    </main>
+    <Footer />
+</div>
+
+<script>
+    import { mountReveal } from "../scripts/motion";
+
+    mountReveal();
+</script>

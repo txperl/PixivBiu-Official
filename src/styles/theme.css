@@ -1,0 +1,29 @@
+/* Theme changes, as in PixivBiu (frontend/src/styles/globals.css). */
+
+/* Seed colours and the Appearance control: one short crossfade that eases in and out, so the page's
+   brightness never jumps. */
+:root[data-theme-crossfade]::view-transition-old(root),
+:root[data-theme-crossfade]::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-in-out);
+}
+/* The theme controls stay live over the crossfading page, so their own motion plays. */
+:root[data-theme-crossfade] [data-theme-control] {
+    view-transition-name: theme-control;
+}
+:root[data-theme-crossfade]::view-transition-group(theme-control),
+:root[data-theme-crossfade]::view-transition-new(theme-control) {
+    animation: none;
+}
+:root[data-theme-crossfade]::view-transition-old(theme-control) {
+    display: none;
+}
+
+/* For the one style pass in which the theme flips, colours change at once. [data-theme-motion]
+   opts a subtree out. */
+:root[data-theme-switching] :not([data-theme-motion], [data-theme-motion] *),
+:root[data-theme-switching] :not([data-theme-motion], [data-theme-motion] *)::before,
+:root[data-theme-switching] :not([data-theme-motion], [data-theme-motion] *)::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat every component's own transition for the one frame the theme flips */
+    transition: none !important;
+}

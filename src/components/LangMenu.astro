@@ -1,0 +1,162 @@
+---
+// The language menu. In the rail it's a globe; in the footer the globe carries the current
+// language's name. Hovering opens it.
+import { LOCALES, localeUrl } from "../i18n/locales";
+import { m } from "../paraglide/messages.js";
+import Icon from "./ui/Icon.astro";
+
+interface Props {
+    id: string;
+    named?: boolean;
+}
+const { id, named = false } = Astro.props;
+const { locale } = Astro.locals;
+const current = LOCALES.find((l) => l.code === locale)?.name;
+---
+
+<div class:list={["lang", { named }]} data-lang>
+    <button type="button" popovertarget={id} popovertargetaction="show" aria-label={m.cfg_app_language({}, { locale })}>
+        <Icon name="globe" size={named ? 14 : 15} />
+        {named && <span>{current}</span>}
+    </button>
+    <div id={id} class="menu" popover>
+        {
+            LOCALES.map((l) => (
+                <a href={localeUrl(l.code)} lang={l.code} hreflang={l.code} aria-current={l.code === locale ? "page" : undefined} data-locale-link>
+                    {l.name}
+                </a>
+            ))
+        }
+    </div>
+</div>
+
+<script>
+    import { $$ } from "../scripts/motion";
+
+    for (const lang of $$("[data-lang]")) {
+        const button = lang.querySelector("button") as HTMLButtonElement;
+        const menu = lang.querySelector("[popover]") as HTMLElement;
+        // The menu hangs from its button: below it in the top half of the viewport, above it in the
+        // bottom half. (A closed popover has no size yet, so the side can't come from its height.)
+        menu.addEventListener("beforetoggle", (e) => {
+            const open = (e as ToggleEvent).newState === "open";
+            button.setAttribute("aria-expanded", String(open));
+            if (!open) return;
+            const r = button.getBoundingClientRect();
+            const above = r.top > innerHeight / 2;
+            menu.dataset.side = above ? "top" : "bottom";
+            menu.style.top = above ? "" : `${r.bottom + 8}px`;
+            menu.style.bottom = above ? `${innerHeight - r.top + 8}px` : "";
+            menu.style.right = `${document.documentElement.clientWidth - r.right}px`;
+        });
+
+        // A mouse opens it by hovering. The menu is inside [data-lang] in the DOM, so moving from the
+        // button to the menu stays inside; the gap between them is crossed within the grace period.
+        // Taps, clicks and the keyboard open it through the button; Esc or a press elsewhere closes it.
+        let closing: number | undefined;
+        lang.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "mouse") return;
+            clearTimeout(closing);
+            if (!menu.matches(":popover-open")) menu.showPopover();
+        });
+        lang.addEventListener("pointerleave", (e) => {
+            if (e.pointerType !== "mouse") return;
+            closing = window.setTimeout(() => menu.hidePopover(), 180);
+        });
+    }
+</script>
+
+<style>
+    /* The button's hit area reaches past the icon; the margins cancel it, so the rail's gap is
+       measured to the icon itself, like the links' text. */
+    .lang {
+        margin: 0 -6.5px;
+    }
+    /* Named, it reads like the footer's links. */
+    .named {
+        margin: 0 -8px;
+    }
+    .named button {
+        width: auto;
+        gap: 6px;
+        padding: 0 8px;
+        font: inherit;
+    }
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 9999px;
+        background: transparent;
+        color: var(--muted-foreground);
+        cursor: pointer;
+        transition:
+            background-color 250ms var(--ease-standard),
+            color 250ms var(--ease-standard);
+    }
+    button:hover,
+    button[aria-expanded="true"] {
+        background: color-mix(in srgb, var(--foreground) 6%, transparent);
+        color: var(--foreground);
+    }
+    .menu {
+        position: fixed;
+        inset: auto;
+        --shift: -4px;
+        margin: 0;
+        min-width: 148px;
+        padding: 5px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        background: var(--surface-low);
+        color: var(--foreground);
+        box-shadow: 0 14px 32px -16px rgb(24 14 10 / 0.24);
+        opacity: 0;
+        transform: translateY(var(--shift)) scale(0.98);
+        transform-origin: top right;
+        transition:
+            opacity 160ms var(--ease-standard),
+            transform 220ms var(--ease-emphasized),
+            display 220ms allow-discrete,
+            overlay 220ms allow-discrete;
+    }
+    .menu:popover-open {
+        opacity: 1;
+        transform: none;
+    }
+    @starting-style {
+        .menu:popover-open {
+            opacity: 0;
+            transform: translateY(var(--shift)) scale(0.98);
+        }
+    }
+    .menu[data-side="top"] {
+        --shift: 4px;
+        transform-origin: bottom right;
+    }
+    :global(.dark) .menu {
+        box-shadow: 0 14px 32px -16px rgb(0 0 0 / 0.6);
+    }
+    a {
+        display: block;
+        padding: 7px 11px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        color: var(--muted-foreground);
+        text-decoration: none;
+        transition:
+            background-color 140ms var(--ease-standard),
+            color 140ms var(--ease-standard);
+    }
+    a:hover {
+        background: color-mix(in srgb, var(--foreground) 6%, transparent);
+        color: var(--foreground);
+    }
+    a[aria-current] {
+        color: var(--foreground);
+        font-weight: 500;
+    }
+</style>

@@ -1,0 +1,99 @@
+---
+import { WORKS } from "../../data/works";
+import { m } from "../../paraglide/messages.js";
+import Cell from "../ui/Cell.astro";
+
+const L = { locale: Astro.locals.locale };
+const work = WORKS[3];
+const FORMATS = [
+    ["webp", "WebP"],
+    ["gif", "GIF"],
+    ["zip", "ZIP"],
+];
+---
+
+<Cell span="third" edge="l" title={m.ugoira_title({}, L)} desc={m.ugoira_desc({}, L)}>
+    <div class="formats" id="ugoiraFormats" role="group" aria-label={m.ugoira_formats({}, L)}>
+        {
+            FORMATS.map(([ext, name], i) => (
+                <button type="button" data-ext={ext} aria-pressed={i === 0}>
+                    {name}
+                </button>
+            ))
+        }
+    </div>
+    <code class="file">{work?.id}_{work?.title}.<span>webp</span></code>
+</Cell>
+
+<script>
+    import { $, $$ } from "../../scripts/motion";
+
+    const group = $("#ugoiraFormats");
+    const ext = $(".file span", group.parentElement ?? document);
+    group.addEventListener("click", (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>("[data-ext]");
+        if (!b) return;
+        for (const x of $$("button", group)) x.setAttribute("aria-pressed", String(x === b));
+        // The file name follows the chosen format.
+        if (ext.textContent === b.dataset.ext) return;
+        ext.classList.add("swapping");
+        setTimeout(() => {
+            ext.textContent = b.dataset.ext ?? "";
+            ext.classList.remove("swapping");
+        }, 160);
+    });
+</script>
+
+<style>
+    .formats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    button {
+        height: 34px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        cursor: pointer;
+        transition:
+            background-color 180ms,
+            color 180ms,
+            border-color 180ms;
+    }
+    button:hover {
+        color: var(--foreground);
+    }
+    button[aria-pressed="true"] {
+        border-color: transparent;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    .file {
+        display: block;
+        margin-top: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted-foreground);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .file span {
+        display: inline-block;
+        color: var(--foreground);
+        transition:
+            opacity 160ms var(--ease-standard),
+            transform 160ms var(--ease-standard);
+    }
+    .file span.swapping {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+</style>

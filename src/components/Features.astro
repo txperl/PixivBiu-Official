@@ -1,0 +1,32 @@
+---
+import { m } from "../paraglide/messages.js";
+import Account from "./features/Account.astro";
+import Batch from "./features/Batch.astro";
+import Filter from "./features/Filter.astro";
+import Langs from "./features/Langs.astro";
+import Sort from "./features/Sort.astro";
+import Tags from "./features/Tags.astro";
+import Ugoira from "./features/Ugoira.astro";
+---
+
+<section class="bento" id="features" aria-label={m.nav_features({}, { locale: Astro.locals.locale })}>
+    <Sort />
+    <Filter />
+    <Batch />
+    <Tags />
+    <Ugoira />
+    <Account />
+    <Langs />
+</section>
+
+<style>
+    .bento {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    @media (max-width: 960px) {
+        .bento {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

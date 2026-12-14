@@ -1,0 +1,97 @@
+---
+import { PROJECT } from "../data/project";
+import { m } from "../paraglide/messages.js";
+import Icon from "./ui/Icon.astro";
+
+const L = { locale: Astro.locals.locale };
+const STATS = [
+    { value: PROJECT.stars, icon: "star", label: m.stat_stars({}, L) },
+    { value: PROJECT.releases, icon: "box", label: m.stat_releases({}, L) },
+    { value: PROJECT.license, icon: "scale", label: m.stat_license({}, L) },
+] as const;
+---
+
+<section class="years" data-reveal>
+    <div class="big">{PROJECT.firstYear}<i> → </i>{PROJECT.thisYear}</div>
+    <div class="stats">
+        {
+            STATS.map((s) => (
+                <div class="stat">
+                    <b>{s.value}</b>
+                    <span>
+                        <Icon name={s.icon} size={14} />
+                        {s.label}
+                    </span>
+                </div>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .years {
+        padding: 100px var(--pad);
+        border-bottom: 1px solid var(--hairline);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 316px;
+        gap: 56px;
+        align-items: end;
+    }
+    .big {
+        font-weight: 500;
+        font-size: clamp(50px, 7.6vw, 114px);
+        line-height: 0.86;
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+    .big i {
+        color: var(--outline);
+        font-style: normal;
+        font-weight: 400;
+    }
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        gap: 24px;
+    }
+    .stat b {
+        display: block;
+        font-size: 25px;
+        font-weight: 500;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+    }
+    .stat span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-size: 12.5px;
+        line-height: 1.2;
+        color: var(--muted-foreground);
+        white-space: nowrap;
+    }
+    .stat :global(svg) {
+        flex-shrink: 0;
+        color: var(--outline);
+        transition:
+            color 240ms var(--ease-standard),
+            transform 420ms var(--ease-spring);
+    }
+    .stat:hover :global(svg) {
+        color: var(--primary);
+        transform: scale(1.12);
+    }
+
+    @media (max-width: 960px) {
+        .years {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+        }
+        .big {
+            font-size: clamp(40px, 12vw, 64px);
+        }
+    }
+</style>

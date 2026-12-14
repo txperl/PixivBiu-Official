@@ -1,0 +1,198 @@
+---
+import { WORKS } from "../../data/works";
+import { m } from "../../paraglide/messages.js";
+import Cell from "../ui/Cell.astro";
+
+const L = { locale: Astro.locals.locale };
+// 18 items are selected; three show. Multi-page works save one file per page.
+const TOTAL = 18;
+const items = [WORKS[0], WORKS[1], WORKS[5]].filter((w) => w !== undefined);
+const file = (w: (typeof items)[number]) =>
+    w.pages > 1 ? `${w.id}_${w.title}/01–${String(w.pages).padStart(2, "0")}.png` : `${w.id}_${w.title}.png`;
+const START = [100, 64, 0];
+const status = (pct: number) =>
+    pct >= 100 ? m.batch_status_done({}, L) : pct > 0 ? `${pct}%` : m.batch_status_queued({}, L);
+---
+
+<Cell span="half" edge="l" title={m.batch_title({}, L)} desc={m.batch_desc({}, L)}>
+    <div class="tray" id="batchTray" data-total={TOTAL} data-start={START.join(",")}>
+        <div class="tray-head">
+            <span class="tray-meta" data-meta>{m.batch_selected({ count: TOTAL }, L)}</span>
+            <button type="button" class="small-btn" data-run>{m.batch_download({ count: TOTAL }, L)}</button>
+        </div>
+        <div class="list">
+            {
+                items.map((w, i) => (
+                    <div class="row">
+                        <span class="thumb">
+                            <img src={w.thumb.src} alt="" width="34" height="34" loading="lazy" />
+                        </span>
+                        <div class="name">
+                            <b lang="ja">{w.title}</b>
+                            <code>{file(w)}</code>
+                            <i class="bar">
+                                <i style={`width:${START[i]}%`} />
+                            </i>
+                        </div>
+                        <span class:list={["st", { done: (START[i] ?? 0) >= 100 }]}>{status(START[i] ?? 0)}</span>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</Cell>
+
+<script>
+    import { pageLocale } from "../../i18n/locales";
+    import { m } from "../../paraglide/messages.js";
+    import { $, $$, tween } from "../../scripts/motion";
+
+    const L = { locale: pageLocale() };
+    const tray = $("#batchTray");
+    const TOTAL = Number(tray.dataset.total);
+    const START = (tray.dataset.start ?? "").split(",").map(Number);
+    const btn = $<HTMLButtonElement>("[data-run]", tray);
+    const meta = $("[data-meta]", tray);
+    const rows = $$(".row", tray);
+    const bars = rows.map((r) => $(".bar i", r));
+    const cur = [...START];
+    let phase: "idle" | "running" | "done" = "idle";
+
+    function set(i: number, pct: number): void {
+        cur[i] = pct;
+        const bar = bars[i];
+        const st = rows[i] && $(".st", rows[i]);
+        if (!bar || !st) return;
+        bar.style.width = `${pct}%`;
+        st.textContent =
+            pct >= 100
+                ? m.batch_status_done({}, L)
+                : pct > 0
+                  ? `${Math.max(1, Math.floor(pct))}%`
+                  : m.batch_status_queued({}, L);
+        st.classList.toggle("done", pct >= 100);
+    }
+    // The header counts finished items from the shown rows' progress.
+    const tally = () => {
+        const done = Math.min(TOTAL, Math.floor((cur.reduce((a, b) => a + b, 0) / (cur.length * 100)) * TOTAL));
+        meta.textContent = m.batch_progress({ done, count: TOTAL }, L);
+    };
+    function finish(): void {
+        phase = "done";
+        for (const b of bars) b?.style.removeProperty("transition");
+        meta.textContent = m.batch_done({ count: TOTAL }, L);
+        btn.disabled = false;
+        btn.classList.add("ghost");
+        btn.textContent = m.batch_again({}, L);
+    }
+    function run(): void {
+        phase = "running";
+        btn.disabled = true;
+        tally();
+        for (const b of bars) if (b) b.style.transition = "none";
+        const starts = [0, 140, 620];
+        let left = 0;
+        cur.forEach((from, i) => {
+            if (from >= 100) return;
+            left++;
+            setTimeout(
+                () =>
+                    tween(
+                        from,
+                        100,
+                        700 + (100 - from) * 15,
+                        (x) => {
+                            set(i, x);
+                            tally();
+                        },
+                        () => --left || finish(),
+                    ),
+                starts[i],
+            );
+        });
+        if (!left) finish();
+    }
+    function reset(): void {
+        phase = "idle";
+        START.forEach((p, i) => {
+            set(i, p);
+        });
+        meta.textContent = m.batch_selected({ count: TOTAL }, L);
+        btn.classList.remove("ghost");
+        btn.textContent = m.batch_download({ count: TOTAL }, L);
+    }
+    btn.addEventListener("click", () => (phase === "done" ? reset() : phase === "idle" ? run() : null));
+</script>
+
+<style>
+    .small-btn {
+        min-width: 82px;
+    }
+    .list {
+        display: grid;
+    }
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--hairline);
+    }
+    .row:first-child {
+        padding-top: 2px;
+        border-top: none;
+    }
+    .row:last-child {
+        padding-bottom: 0;
+    }
+    .name {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 3px;
+    }
+    b {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    code {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--muted-foreground);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .bar {
+        display: block;
+        height: 2.5px;
+        margin-top: 2px;
+        border-radius: 2px;
+        background: var(--surface-highest);
+        overflow: hidden;
+    }
+    .bar i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+        transition: width 560ms var(--ease-emphasized);
+    }
+    .st {
+        min-width: 38px;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--muted-foreground);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        transition: color 240ms var(--ease-standard);
+    }
+    .st.done {
+        color: var(--primary);
+    }
+</style>

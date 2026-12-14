@@ -1,0 +1,65 @@
+---
+import { m } from "../paraglide/messages.js";
+
+const L = { locale: Astro.locals.locale };
+const QA = [
+    [m.faq_q1({}, L), m.faq_a1({}, L)],
+    [m.faq_q2({}, L), m.faq_a2({}, L)],
+    [m.faq_q3({}, L), m.faq_a3({}, L)],
+    [m.faq_q4({}, L), m.faq_a4({}, L)],
+];
+---
+
+<section class="faq" data-reveal>
+    <h2>{m.faq_title({}, L)}</h2>
+    <div class="grid">
+        {
+            QA.map(([q, a]) => (
+                <div class="item">
+                    <h3>{q}</h3>
+                    <p>{a}</p>
+                </div>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .faq {
+        padding: 84px var(--pad);
+        border-bottom: 1px solid var(--hairline);
+    }
+    h2 {
+        margin: 0 0 30px;
+        font-size: clamp(24px, 2.7vw, 32px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 56px;
+    }
+    .item {
+        padding: 21px 0;
+        border-top: 1px solid var(--hairline);
+    }
+    h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 500;
+    }
+    p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.78;
+        color: var(--muted-foreground);
+        text-wrap: balance;
+    }
+    @media (max-width: 960px) {
+        .grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 22px;
+        }
+    }
+</style>

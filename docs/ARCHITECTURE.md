@@ -12,7 +12,9 @@ How the site is put together, and the rules that keep it simple. Paths such as `
 | `/ja/`    | 日本語   |
 
 - `src/pages/[...locale].astro` makes the four home pages from `LOCALES` in `src/i18n/locales.ts`.
-- Nothing redirects by browser language. The language menus in the top bar and the footer switch pages and keep the current `#anchor`.
+- `/` picks the visitor's language before the first paint (`components/LocaleRedirect.astro`). A language picked in a language menu, the language demo or the 404 is saved under the App's key `PARAGLIDE_LOCALE` and wins. Otherwise the first of `navigator.languages` decides, by the App's rule (`NAVIGATOR_MATCH` in `src/i18n/locales.ts`), with English as the fallback. The redirect keeps `?query` and `#anchor` and replaces the history entry. Without JavaScript `/` stays English.
+- `/zh-cn/`, `/zh-tw/`, `/ja/` and the 404 never redirect: they are what links and search results point at, and crawlers see every page as linked.
+- The language menus in the top bar and the footer switch pages and keep the current `#anchor`.
 - `src/pages/404.astro` is one page for every missing address. It can't know the visitor's language, so it offers all four home pages.
 
 ## Source layout
@@ -38,7 +40,7 @@ art/                  brief.json: what each demo picture shows
 - **HTML is made at build time; scripts only change state.** Every state a demo shows is already in the HTML. Scripts switch attributes, text and order, so the page is complete without JavaScript.
 - **Each fact is written once.** Project facts live in `src/data/project.ts`, the feature and FAQ lists in `src/data/facts.ts`, and the domain in `SITE` (`astro.config.ts`). The page, JSON-LD, llms.txt and sitemap read them from there.
 - **Every colour comes from a CSS variable.** Switching themes only changes `data-seed` and `.dark` on `<html>`. The opening screenshot reads the same variables.
-- **The theme rules are the App's.** Palettes come from `SchemeTonalSpot` in `@material/material-color-utilities`. Light/dark mode and the theme colour use the App's `localStorage` keys (`pixivbiu.theme`, `pixivbiu.seed-color`). The transition follows the App's `theme-transition.ts`.
+- **The theme rules are the App's.** Palettes come from `SchemeTonalSpot` in `@material/material-color-utilities`. Light/dark mode and the theme colour use the App's `localStorage` keys (`pixivbiu.theme`, `pixivbiu.seed-color`), as the language does (`PARAGLIDE_LOCALE`). The transition follows the App's `theme-transition.ts`.
 
 ## The opening screenshot (`src/components/shot/`)
 

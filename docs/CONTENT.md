@@ -27,7 +27,7 @@ bunx playwright install chromium-headless-shell   # once
 bun run og
 ```
 
-Run it again, and commit the pictures, after changing the tagline or the opening screenshot. The card's URL carries a content hash, so sites that cache cards fetch the new one.
+Run it again, and commit the pictures, after changing the tagline or the opening screenshot. The card's URL carries a content hash, so sites that cache cards fetch the new one. The App's READMEs show `en.jpg`, `zh-cn.jpg` and `ja.jpg` by their raw GitHub URLs on `main`: keep these paths.
 
 ## Pictures
 

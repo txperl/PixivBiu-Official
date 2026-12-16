@@ -558,12 +558,14 @@ const tabs = [
 
     // ---------- Moving on by itself ----------
     // The pill's fill is the clock: it grows over the page's time and its end moves to the next page,
-    // so pausing the animation pauses the tour. Each page stays as long as its moment needs.
+    // so pausing the animation pauses the tour. Each page stays as long as its moment takes to its last
+    // step (measured), then the same while longer to see how it ended.
+    const LINGER = 2500;
     const DWELL: Record<string, number> = {
-        search: 14000,
-        ranking: 11000,
-        author: 12000,
-        settings: 8500,
+        search: 12900 + LINGER,
+        ranking: 9800 + LINGER,
+        author: 10600 + LINGER,
+        settings: 7200 + LINGER,
     };
     let auto = !reduced;
     let inView = false;

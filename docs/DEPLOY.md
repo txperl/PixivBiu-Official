@@ -11,6 +11,7 @@ Connect this repository with Cloudflare Pages' Git integration: pushes to `main`
 | Build command        | `bun run build`                                 |
 | Output directory     | `dist`                                          |
 | Environment variable | `BUN_VERSION` = the version in `packageManager` |
+| Node                 | read from `.node-version`                       |
 
 `bun run preview` serves `dist/` with Wrangler by the same rules.
 

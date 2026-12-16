@@ -116,6 +116,16 @@ const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MO
                 }
             } catch {}
         </script>
+        <script is:inline>
+            // Before first paint: the visitor's desktop platform, which the download buttons name and the
+            // download section marks (by CSS, from this attribute). Anything not macOS or Linux is offered
+            // the Windows build.
+            (() => {
+                const s = `${navigator.userAgent} ${navigator.userAgentData?.platform || navigator.platform || ""}`.toLowerCase();
+                const os = s.includes("mac") ? "macos" : s.includes("linux") && !s.includes("android") ? "linux" : "windows";
+                document.documentElement.dataset.os = os;
+            })();
+        </script>
         <script is:inline define:vars={{ theme }}>
             // Before first paint: the stored light/dark preference and seed colour, as PixivBiu
             // stores them (public/theme-init.js there). src/scripts/theme.ts takes over from here.

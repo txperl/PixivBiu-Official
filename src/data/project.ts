@@ -20,6 +20,9 @@ export const LINKS = {
     docker: `${REPO}/blob/master/docs/DOCKER.md`,
 } as const;
 
+// The desktop builds, by the id Base.astro gives the visitor's own (data-os on <html>).
+export const PLATFORMS = { macos: "macOS", windows: "Windows", linux: "Linux" } as const;
+
 export const DOCKER_RUN = [
     "docker run -d --name pixivbiu --restart unless-stopped \\",
     "  -p 127.0.0.1:4001:4001 \\",

@@ -24,13 +24,6 @@ const L = { locale: Astro.locals.locale };
 
 <script>
     import "../scripts/locale-links";
-    import { pageLocale } from "../i18n/locales";
-    import { m } from "../paraglide/messages.js";
-    import { $$ } from "../scripts/motion";
-    import { detectPlatform } from "../scripts/platform";
-
-    const { name } = detectPlatform();
-    for (const s of $$("[data-dl-label]")) s.textContent = m.cta_desktop_os({ os: name }, { locale: pageLocale() });
 </script>
 
 <style>

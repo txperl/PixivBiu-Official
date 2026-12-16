@@ -1,6 +1,6 @@
 ---
 import logo from "../assets/logo.png";
-import { PROJECT } from "../data/project";
+import { LINKS, PROJECT } from "../data/project";
 import { m } from "../paraglide/messages.js";
 import Chevron from "./ui/Chevron.astro";
 import DesktopButton from "./ui/DesktopButton.astro";
@@ -18,7 +18,7 @@ const L = { locale: Astro.locals.locale };
     </div>
     <div class="cta-row enter" style="--i:1">
         <DesktopButton />
-        <a class="quiet-link t-learn" href="#download">{m.cta_more({}, L)}<Chevron /></a>
+        <a class="quiet-link t-learn" href={LINKS.repo} target="_blank" rel="noopener">GitHub<Chevron /></a>
     </div>
 </section>
 

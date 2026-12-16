@@ -29,6 +29,14 @@ const JOBS = [
     { work: w4, type: TYPE.illust, size: 6.1e6, minutes: 180 },
 ];
 const DONE = 24;
+// The greeting for each time of day (pages/home/use-greeting.ts), all in the HTML: the evening's shows
+// unless the script after it picks the visitor's own.
+const GREETINGS = {
+    morning: m.home_greeting_morning({}, L),
+    afternoon: m.home_greeting_afternoon({}, L),
+    evening: m.home_greeting_evening({}, L),
+    night: m.home_greeting_night({}, L),
+};
 // The feed's first page, mixed so that each row shows different styles side by side.
 const FEED = [w4, byId(124516254), w2, w3, w5, byId(124517980), w6, byId(124514873)];
 const facts = (j: (typeof JOBS)[number]) =>
@@ -56,7 +64,24 @@ const AUTHORS = [
     <SearchBar>
         <span class="mode"><AppIcon name="sun" size={20} stroke={1.8} class="sun" /><AppIcon name="moon" size={20} stroke={1.8} class="moon" /></span>
     </SearchBar>
-    <h1>{m.home_greeting({ greeting: m.home_greeting_evening({}, L) }, L)}</h1>
+    <h1>
+        {
+            Object.entries(GREETINGS).map(([time, greeting]) => (
+                <span data-time={time} hidden={time !== "evening"}>
+                    {m.home_greeting({ greeting }, L)}
+                </span>
+            ))
+        }
+    </h1>
+    <!-- Run as the page is read, before it first paints, so the evening's never shows first. -->
+    <script is:inline>
+        {
+            // By the local hour, as the App's use-greeting.ts.
+            const h = new Date().getHours();
+            const time = h < 5 || h >= 23 ? "night" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
+            for (const s of document.currentScript.previousElementSibling.children) s.hidden = s.dataset.time !== time;
+        }
+    </script>
     <div class="sheets">
         <div class="sheet">
             <div class="head">

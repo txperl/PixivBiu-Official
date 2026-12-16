@@ -1,0 +1,10 @@
+# Normalize text in the index and use LF in every platform's working tree.
+* text=auto eol=lf
+
+# Binary assets must never undergo line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff binary
+*.woff2 binary

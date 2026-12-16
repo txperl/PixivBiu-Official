@@ -1,90 +1,125 @@
-# PixivBiu 官网
+**English** · [中文](README_ZH.md)
 
-用 [Astro](https://astro.build) 构建的静态站点，有四种语言：
+# PixivBiu Official Website
 
-| 路径      | 语言     |
+[![CI](https://img.shields.io/github/actions/workflow/status/txperl/PixivBiu-Official/ci.yml?branch=main&label=CI)](https://github.com/txperl/PixivBiu-Official/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/txperl/PixivBiu-Official)](LICENSE)
+
+The source of [biu.tls.moe](https://biu.tls.moe/), the website of [PixivBiu](https://github.com/txperl/PixivBiu). Issues about the App itself go to [its repository](https://github.com/txperl/PixivBiu/issues).
+
+![PixivBiu — A nicer way to browse Pixiv](src/assets/og/en.jpg)
+
+A static site built with [Astro](https://astro.build), in four languages:
+
+| Path      | Language |
 | --------- | -------- |
 | `/`       | English  |
 | `/zh-cn/` | 简体中文 |
 | `/zh-tw/` | 繁體中文 |
 | `/ja/`    | 日本語   |
 
-页面不会按浏览器语言自动跳转。顶栏和页脚都可以切换语言，切换后保留当前的 `#锚点`。
+Nothing redirects by browser language. The language menus in the top bar and the footer switch languages and keep the current `#anchor`.
+
+## Develop
+
+Requires [Bun](https://bun.sh) (the version is in `package.json`'s `packageManager`).
 
 ```sh
 bun install
-bun run dev       # 本地开发
-bun run build     # 类型检查后构建到 dist/
-bun run preview   # 用 Wrangler 按 Cloudflare Pages 的规则预览 dist/
-bun run check     # Biome 格式化与检查，并核对四种语言的文案是否齐全
-bun run og        # 从页面拍下四张分享图和 apple-touch-icon（需要 Playwright 的 Chromium）
+bun run dev       # local development
+bun run build     # type-check, then build to dist/
+bun run preview   # preview dist/ with Wrangler, by Cloudflare Pages' rules
+bun run check     # format and lint with Biome, and check that every language has every message
+bun run og        # take the four share cards and the apple-touch-icon from the page (needs Playwright's Chromium)
 ```
 
-## 改内容时
+## Changing content
 
-| 要改的                                                   | 位置                                                                                                                                             |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 版本号、Stars、发布次数、起始年份、下载链接、Docker 命令 | `src/data/project.ts`。每项只写在这里一处；结束年份在构建时取当前年份。                                                                          |
-| 文案                                                     | `messages/{en,zh-CN,zh-TW,ja}.json`。四个文件的 key 和 `{参数}` 必须一致，`bun run check` 会检查。                                               |
-| 演示用的作品（标题、作者、收藏数、图片）                 | `src/data/works.ts`，图片在 `src/assets/art/`，`focus` 决定裁切位置。                                                                            |
-| 主题色                                                   | `src/theme/seeds.ts`，与 App 的 `SEED_COLORS` 保持一致。                                                                                         |
-| 正式域名                                                 | `astro.config.ts` 里的 `SITE`（`https://biu.tls.moe`），canonical、hreflang、sitemap、分享图地址、JSON-LD、robots.txt 和 llms.txt 都从这里生成。 |
-| 分享图（og:image）                                       | `src/pages/og/` 画面，`bun run og` 拍成 `src/assets/og/*.jpg`。改了标语或首屏截图后重新运行并提交。                                              |
+| What                                                                  | Where                                                                                                                                                                |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version, stars, release count, first year, download links, Docker run | `src/data/project.ts`. Each is written there only; the last year is the year of the build.                                                                           |
+| Copy                                                                  | `messages/{en,zh-CN,zh-TW,ja}.json`. All four files need the same keys and `{inputs}`; `bun run check` checks this.                                                  |
+| Works in the demos (titles, artists, bookmarks, pictures)             | `src/data/works.ts`; the pictures are in `src/assets/art/`, and `focus` sets where they are cropped.                                                                 |
+| Theme colours                                                         | `src/theme/seeds.ts`, kept the same as the App's `SEED_COLORS`.                                                                                                      |
+| Domain                                                                | `SITE` in `astro.config.ts` (`https://biu.tls.moe`). Canonical links, hreflang, the sitemap, share card URLs, JSON-LD, robots.txt and llms.txt are all made from it. |
+| Share cards (og:image)                                                | Drawn by `src/pages/og/`, taken by `bun run og` into `src/assets/og/*.jpg`. Run it again and commit after changing the tagline or the opening screenshot.            |
 
-首屏截图、外观设置、主题色名称等处的文案沿用了 App 的 key 和译文（key 与 App 同名）。修改这些文案时，请同时修改 App。
+The copy in the opening screenshot, the appearance settings and the colour names reuses the App's keys and translations (the keys have the same names as in the App). When you change that copy, change it in the App too.
 
-## 结构
+## Structure
 
 ```
 src/
-  pages/            [...locale].astro 生成四个语言的首页，404.astro 对应所有不存在的地址；
-                    robots.txt.ts、llms.txt.ts 在构建时生成；og/ 是分享图的画面，只在开发服务器上存在
-  seo/              JSON-LD（WebSite、SoftwareApplication、作者、FAQ）
-  data/             project.ts 是项目事实；facts.ts 是功能和问答列表，页面、JSON-LD、llms.txt 共用
-  layouts/Base.astro  <head>：SEO 标签、字体、主题 CSS，以及首帧前执行的主题脚本
-  components/       各区块；features/ 是功能演示，shot/ 是首屏的 App 截图
-  theme/            七个 seed 色；schemes.ts 在构建时用 App 同款算法生成全部配色
-  scripts/          浏览器端脚本：主题引擎、动效、滑块
-  i18n/             语言列表、格式化工具
-  styles/           全局样式：设计变量、基础、控件、动效
+  pages/              [...locale].astro makes the four home pages; 404.astro answers every address that doesn't exist;
+                      robots.txt.ts and llms.txt.ts are made at build time; og/ draws the share cards, under the dev server only
+  seo/                JSON-LD (WebSite, SoftwareApplication, author, FAQ)
+  data/               project.ts holds the project's facts; facts.ts lists the features and questions for the page, JSON-LD and llms.txt
+  layouts/Base.astro  <head>: SEO tags, fonts, theme CSS, and the theme script that runs before first paint
+  components/         the sections; features/ holds the feature demos, shot/ the opening App screenshot
+  theme/              the seven seed colours; schemes.ts makes every palette at build time with the App's algorithm
+  scripts/            browser scripts: theme engine, motion, sliders
+  i18n/               the languages and formatting helpers
+  styles/             global styles: tokens, base, controls, motion
 ```
 
-几条约定：
+Paths such as `../PixivBiu/frontend` or `internal/config/config.go` in comments are in the App's repository, [txperl/PixivBiu](https://github.com/txperl/PixivBiu).
 
-- **HTML 在构建时生成，脚本只改状态。** 演示的各种状态都已经写在 HTML 里，脚本只负责切换属性、文字和顺序。所以禁用 JavaScript 时页面内容也是完整的。
-- **颜色全部来自 CSS 变量。** 切换主题只改 `<html>` 上的 `data-seed` 和 `.dark`。首屏截图也读取这些变量，所以会跟着主题色变化。
-- **主题规则与 App 一致。** 调色板用 `@material/material-color-utilities` 的 `SchemeTonalSpot` 生成，深浅模式和主题色存放在 App 使用的同名 `localStorage` 键里（`pixivbiu.theme`、`pixivbiu.seed-color`）。转场的写法也来自 App 的 `theme-transition.ts`。
-- **首屏截图**照着 App 用 HTML 重画，按 1280×800 的网格绘制，`--u` 表示网格中的一个单位；尺寸取自 App 源码，不靠目测。
-    - `Window.astro` 是 App 的外壳（侧栏、活动栏），`parts/` 每个文件对应 App 的一个组件（`Card` ← `illust-card.tsx`，`FilterPanel` ← `filter-panel.tsx`，`SelectionBar` ← `selection-action-bar.tsx`，`Viewer` ← `illust-viewer`，`TemplateDialog` ← `template-edit-dialog.tsx`，依此类推），`scenes/` 是四个场景：搜索、排行榜、作者、设置。一个场景可以有两页（`Scene` 里放两个 `Page`，离开的那页标 `away`），比如搜索从首页开始；侧栏高亮跟着 `.screen` 上的 `data-nav` 走。
-    - 每个场景进入时由一个虚拟指针演一段操作：在首页输入关键词并搜索，打开筛选面板，从排序菜单选收藏数降序、排除 AI 作品，再打开一张作品下载；排行榜切到周榜、月榜，勾选、全选、下载；从搜索的用户标签进入作者页，给一张作品选两个标签后收藏；把作者插进文件名模板，作为一层文件夹。指针点到哪里，哪里就是重点；鼠标移进截图时指针隐藏。HTML 里写的是演完后的状态，每个场景的 `reset()` 回到起点，`play()` 再演一遍。
-    - 每个场景的停留时间不同（`Shot.astro` 里的 `DWELL`），只在截图可见时轮换；悬停或页面在后台时暂停，点击或键盘操作后停止，减少动态效果时不轮换也不演动作。
-    - 控件沿用 App 的配色规则（`control-styles.ts`）：分段、Chip、输入框平时是凹下去的浅底 `--control`，选中项和偏离默认值的输入框填主色；表示「当前位置」的导航仍用 secondary。网站自己的分段控件（`styles/controls.css`）也按这条规则画。
-    - 设置场景用的模板默认值取自 App 的 `internal/config/config.go`，改 App 的默认值时请一并修改 `scenes/settings.ts`。
-    - 标签栏右侧的深浅模式按钮和外观区的深浅模式切换改的是同一个设置；它有自己的 `view-transition-name`（`theme-toggle`），和外观区的切换不会撞名。
-    - 排行榜不画 R-18 的分类。
-    - 图标来自 App 用的 Hugeicons（免费版，MIT），`app-icons.ts` 是从 App 的 `node_modules/@hugeicons/core-free-icons` 生成的；要加图标，照同样的格式添加 SVG 内容即可。
-- **颜色墙的悬停**是根据指针坐标计算的，不依赖 `:hover`，因为淡入淡出的过程中覆盖层会接管指针。修改前请先读 `Colors.astro` 中的注释。
+Conventions:
 
-所有插画都是生成的风景图，不包含任何真实的 Pixiv 作品。
+- **HTML is made at build time; scripts only change state.** Every state of the demos is already in the HTML; scripts switch attributes, text and order. So the page is complete without JavaScript.
+- **Every colour comes from a CSS variable.** Switching themes only changes `data-seed` and `.dark` on `<html>`. The opening screenshot reads the same variables, so it follows the theme colour.
+- **The theme rules are the App's.** Palettes come from `SchemeTonalSpot` in `@material/material-color-utilities`. Light/dark mode and the theme colour are stored under the App's `localStorage` keys (`pixivbiu.theme`, `pixivbiu.seed-color`). The transition follows the App's `theme-transition.ts`.
+- **The opening screenshot** is the App redrawn in HTML on a 1280×800 grid, where `--u` is one unit of the grid. Sizes come from the App's source, not by eye.
+    - `Window.astro` is the App's shell (sidebar, activity bar). Each file in `parts/` is one App component (`Card` ← `illust-card.tsx`, `FilterPanel` ← `filter-panel.tsx`, `SelectionBar` ← `selection-action-bar.tsx`, `Viewer` ← `illust-viewer`, `TemplateDialog` ← `template-edit-dialog.tsx`, and so on). `scenes/` holds the four scenes: Search, Rankings, Authors, Settings. A scene can have two pages (two `Page`s in a `Scene`, the one left marked `away`); Search, for example, starts from Home. The sidebar's highlight follows `data-nav` on `.screen`.
+    - As each scene comes in, a virtual pointer acts out a flow: type a keyword on Home and search, open the filter panel, pick most bookmarked from the sort menu, exclude AI works, then open a work and download it; switch Rankings to weekly and monthly, tick works, select all, download; go from a user tag in Search to the author's page, give a work two tags and bookmark it; insert the author into the file name template as a folder. What the pointer taps is what matters; it hides while the mouse is over the screenshot. The HTML holds each scene's finished state; `reset()` returns to the start and `play()` acts it again.
+    - Each scene shows for its own time (`DWELL` in `Shot.astro`), and the tabs only move on while the screenshot is in view. Hovering or a page in the background pauses them; a click or a key stops them; with reduced motion they neither move on nor act.
+    - Controls follow the App's colour rule (`control-styles.ts`): segmented controls, chips and inputs rest on the recessed `--control`; the choice made and an input changed from its default are filled with the primary colour; navigation that marks "where you are" stays secondary. The site's own segmented control (`styles/controls.css`) follows the same rule.
+    - The template defaults in the Settings scene come from the App's `internal/config/config.go`. When the App's defaults change, change `scenes/settings.ts` too.
+    - The light/dark button at the right of the tab row and the switch in the appearance section change the same setting. The button has its own `view-transition-name` (`theme-toggle`), so the two don't collide.
+    - Rankings doesn't draw the R-18 categories.
+    - The icons are the App's Hugeicons (free set, MIT). `app-icons.ts` was generated from the App's `node_modules/@hugeicons/core-free-icons`; to add an icon, add its SVG content in the same format.
+- **The colour wall's hover** is worked out from the pointer's position, not `:hover`, because the overlay takes the pointer while it fades. Read the comments in `Colors.astro` before changing it.
 
-## 部署（Cloudflare Pages）
+## Deploy (Cloudflare Pages)
 
-| 设置     | 值              |
-| -------- | --------------- |
-| 构建命令 | `bun run build` |
-| 输出目录 | `dist`          |
+Connect this repository with Cloudflare Pages' Git integration: pushes to `main` deploy, and pull requests get preview addresses.
 
-`public/_headers` 为带哈希的 `/_astro/*` 资源设置了长期缓存，并让 `*.pages.dev` 的地址不被收录。不存在的地址会返回 `404.html`，状态码为 404。`public/_redirects` 把旧 docsify 站的文件地址转到首页；旧的 `#/lib/dl` 链接由 `Base.astro` 转到 `#download`。
+| Setting              | Value                                           |
+| -------------------- | ----------------------------------------------- |
+| Build command        | `bun run build`                                 |
+| Output directory     | `dist`                                          |
+| Environment variable | `BUN_VERSION` = the version in `packageManager` |
+
+`public/_headers` caches the hashed `/_astro/*` files for good and keeps the `*.pages.dev` addresses out of search indexes. An address that doesn't exist gets `404.html` with status 404. `public/_redirects` sends the old docsify site's file addresses to the home page; old `#/lib/dl` links are sent on to `#download` by `Base.astro`.
 
 ### SEO / GEO
 
-- 每个语言的首页有 canonical、hreflang、Open Graph（每种语言一张分享图）和 JSON-LD；`<title>` 写品类词，`og:title` 用标语。
-- `robots.txt` 放行所有爬虫，包括 AI 爬虫；`/llms.txt` 是给语言模型读的英文简介，内容取自页面文案。
-- JSON-LD 不写评分：GitHub Stars 不是评分。
+- Each home page has canonical and hreflang links, Open Graph (one share card per language) and JSON-LD. `<title>` names what the app is; `og:title` uses the tagline.
+- `robots.txt` welcomes every crawler, AI crawlers included. `/llms.txt` is an English summary for language models, made from the page's copy.
+- The JSON-LD has no rating: GitHub stars are not ratings.
 
-上线时在后台手动完成：
+At launch, by hand:
 
-1. Cloudflare（作用于 `tls.moe` 整个 zone）：在 AI Crawl Control 里关掉「Block AI bots」和「Managed robots.txt」，否则 AI 爬虫会被拦下，robots.txt 也会被改写；确认 Bot Fight Mode 不拦 Googlebot、Bingbot；打开 Crawler Hints（自动发 IndexNow）。
-2. Google Search Console：验证 `biu.tls.moe`，提交 `https://biu.tls.moe/sitemap-index.xml`。
-3. Bing Webmaster Tools：从 Search Console 导入。ChatGPT 搜索和 Copilot 都用 Bing 的索引。
-4. 上线后用 Rich Results Test、Facebook Sharing Debugger 检查四个首页。
+1. Cloudflare (for the whole `tls.moe` zone): in AI Crawl Control, turn off "Block AI bots" and "Managed robots.txt", or AI crawlers are blocked and robots.txt is rewritten. Make sure Bot Fight Mode doesn't block Googlebot or Bingbot. Turn on Crawler Hints (IndexNow).
+2. Google Search Console: verify `biu.tls.moe` and submit `https://biu.tls.moe/sitemap-index.xml`.
+3. Bing Webmaster Tools: import from Search Console. ChatGPT search and Copilot use Bing's index.
+4. After launch, check the four home pages with the Rich Results Test and the Facebook Sharing Debugger.
+
+## Contributing
+
+- Translation fixes are welcome, especially from native speakers of English, Traditional Chinese and Japanese. Edit `messages/*.json` and run `bun run check`.
+- Copy shared with the App (see [Changing content](#changing-content)) changes in both repositories.
+- Bugs and feature requests for PixivBiu itself go to [txperl/PixivBiu](https://github.com/txperl/PixivBiu/issues).
+
+## License
+
+The code, copy and illustrations are under the [MIT License](LICENSE).
+
+The PixivBiu name and icon (`src/assets/logo.png`, `src/assets/icon.png`, `public/favicon.png`, `public/apple-touch-icon.png`) are not covered by it. You may deploy a fork, but please don't present it as the official PixivBiu website.
+
+## Credits
+
+- Icons: [Hugeicons](https://hugeicons.com) free set (MIT)
+- Fonts: [Google Sans](https://github.com/googlefonts/googlesans) and [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL Open Font License 1.1), via [Fontsource](https://fontsource.org)
+- Colour: [material-color-utilities](https://github.com/material-foundation/material-color-utilities) (Apache-2.0)
+- Every illustration is a generated landscape; none is a real Pixiv work.

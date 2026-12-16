@@ -1,0 +1,35 @@
+name: CI
+
+# Lint, copy and build checks for the site. Runs on pushes to main and every pull request;
+# Cloudflare Pages builds and deploys on its own.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same ref so only the latest commit is checked.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json # packageManager is the single source of the Bun version
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # Biome without writing, every language's messages complete, then astro check and the build.
+      - name: Check and build
+        run: bun run ci

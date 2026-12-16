@@ -2,13 +2,21 @@
     "name": "pixivbiu-official",
     "private": true,
     "type": "module",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/txperl/PixivBiu-Official.git"
+    },
+    "homepage": "https://biu.tls.moe/",
+    "packageManager": "bun@1.3.13",
     "scripts": {
         "dev": "astro dev",
         "build": "astro check && astro build",
         "preview": "bunx wrangler pages dev dist",
         "check": "biome check --write . && bun run scripts/check-messages.ts",
         "lint": "biome check .",
-        "og": "bun run scripts/og.ts"
+        "og": "bun run scripts/og.ts",
+        "ci": "biome ci . && bun run scripts/check-messages.ts && bun run build"
     },
     "dependencies": {
         "@astrojs/sitemap": "^3.7.8",

@@ -1,0 +1,191 @@
+---
+// PixivBiu's rankings (pages/ranking): the title and its period, the periods and their variants, the
+// works. On entry the period moves from Daily to Weekly, then to Monthly, which has no variants; then
+// one card's box is ticked, which starts selecting, then Select all, then Download. The bar counts
+// them in, becomes "Added N to downloads", and Downloads in the sidebar counts them. The HTML shows the
+// month, every work selected. The R-18 variants are left out.
+import { byId, type Work } from "../../../data/works";
+import { m } from "../../../paraglide/messages.js";
+import AppIcon from "../parts/AppIcon.astro";
+import Filtered from "../parts/Filtered.astro";
+import Grid from "../parts/Grid.astro";
+import Page from "../parts/Page.astro";
+import Scene from "../parts/Scene.astro";
+import SelectionBar from "../parts/SelectionBar.astro";
+
+const L = { locale: Astro.locals.locale };
+const ids = (list: number[]): Work[] => list.map(byId);
+const PERIODS = [
+    { key: "day", label: m.ranking_period_day({}, L) },
+    { key: "week", label: m.ranking_period_week({}, L) },
+    { key: "month", label: m.ranking_period_month({}, L) },
+];
+const VARIANTS = {
+    day: [m.ranking_variant_all({}, L), m.ranking_variant_male({}, L), m.ranking_variant_female({}, L), m.common_manga({}, L)],
+    week: [m.ranking_variant_all({}, L), m.ranking_variant_original({}, L), m.ranking_variant_rookie({}, L)],
+};
+// Each list ordered so two cuts of one picture never sit side by side.
+const LISTS = {
+    day: ids([124519107, 124518302, 124518421, 124518840, 124519532, 124517655, 124516913, 124516254]),
+    week: ids([124518421, 124516913, 124517655, 124519870, 124518840, 124517980, 124514873, 124518302]),
+    month: ids([124516913, 124517655, 124519870, 124518421, 124517980, 124518302, 124514873, 124518840]),
+};
+// Filtered counts of each list (FilteredCount), the month's shown; Select all takes the month's.
+const COUNTS = { day: 46, week: 48, month: 50 };
+const PERIOD_KEYS = ["day", "week", "month"] as const;
+---
+
+<Scene name="ranking">
+    <Page nav="ranking">
+        <header>
+            <h1>{m.ranking_title({}, L)}</h1>
+            <span class="date">
+                <span
+                    class="label"
+                    data-day={m.ranking_current_day({}, L)}
+                    data-week={m.ranking_current_week({}, L)}
+                    data-month={m.ranking_current_month({}, L)}
+                >
+                    {m.ranking_current_month({}, L)}
+                </span>
+                <AppIcon name="chevronDown" size={18} stroke={2} />
+            </span>
+        </header>
+        <div class="body" data-period="month" data-counts={PERIOD_KEYS.map((k) => COUNTS[k]).join(",")}>
+            <div class="periods">
+                {PERIODS.map((p) => <span class="btn" data-key={p.key}>{p.label}</span>)}
+                <Filtered count={COUNTS.month} />
+            </div>
+            <div class="fold">
+                <div class="stack">
+                    {
+                        (["day", "week"] as const).map((k) => (
+                            <div class="variants" data-key={k}>
+                                {VARIANTS[k].map((v, i) => (
+                                    <span class:list={["btn", { on: i === 0 }]}>{v}</span>
+                                ))}
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <div class="stack">
+                {
+                    PERIOD_KEYS.map((k) =>
+                        k === "month" ? (
+                            <div class="list" data-key={k}>
+                                <Grid works={LISTS[k]} select selected={LISTS[k].map((w) => w.id)} />
+                            </div>
+                        ) : (
+                            <div class="list" data-key={k}>
+                                <Grid works={LISTS[k]} />
+                            </div>
+                        ),
+                    )
+                }
+            </div>
+        </div>
+        <SelectionBar count={COUNTS.month} sent={COUNTS.month} all />
+    </Page>
+</Scene>
+
+<style>
+    /* PageHeader: the large title, the period picker on its baseline (Today, This week, ...). */
+    header {
+        display: flex;
+        align-items: baseline;
+        gap: calc(var(--u) * 10);
+    }
+    h1 {
+        margin: 0;
+        font-size: calc(var(--u) * 48);
+        font-weight: 600;
+        line-height: 1;
+    }
+    .date {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 6);
+        margin-left: calc(var(--u) * -6);
+        color: var(--outline);
+        font-size: calc(var(--u) * 24);
+        font-weight: 500;
+    }
+    .body {
+        display: flex;
+        flex-direction: column;
+    }
+    .body > .stack {
+        margin-top: calc(var(--u) * 16);
+    }
+    .periods,
+    .variants {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 8);
+    }
+    .variants {
+        gap: calc(var(--u) * 6);
+    }
+    .periods :global(.filtered) {
+        margin-left: auto;
+    }
+    /* Button size xs: ghost and muted, or filled when current (primary for the period). */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 24);
+        padding: 0 calc(var(--u) * 8);
+        border-radius: calc(var(--u) * 8);
+        color: var(--muted-foreground);
+        font-size: calc(var(--u) * 12);
+        font-weight: 500;
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard);
+    }
+    .body[data-period="day"] .periods [data-key="day"],
+    .body[data-period="week"] .periods [data-key="week"],
+    .body[data-period="month"] .periods [data-key="month"] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+    .variants .on {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    /* The variants' row, 12 under the periods; it folds away for the month, which has none. */
+    .fold {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 400ms var(--ease-emphasized);
+    }
+    .fold > .stack {
+        min-height: 0;
+        padding-top: calc(var(--u) * 12);
+        overflow: hidden;
+    }
+    .body[data-period="month"] .fold {
+        grid-template-rows: 0fr;
+    }
+    /* The period's variants and list, one over the other; the current one shows. */
+    .stack {
+        display: grid;
+    }
+    .stack > * {
+        grid-area: 1 / 1;
+        transition:
+            opacity 260ms var(--ease-standard),
+            visibility 0s;
+    }
+    .body:not([data-period="day"]) .stack > [data-key="day"],
+    .body:not([data-period="week"]) .stack > [data-key="week"],
+    .body:not([data-period="month"]) .stack > [data-key="month"] {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 260ms var(--ease-standard),
+            visibility 0s 260ms;
+    }
+</style>

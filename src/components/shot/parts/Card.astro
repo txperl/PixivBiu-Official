@@ -1,0 +1,259 @@
+---
+// PixivBiu's IllustCard (features/search/components/illust-card.tsx): the square picture in 8 units of
+// padding over a 64-unit text block, so a card is as tall as it is wide plus 64. The select box shows
+// while its grid is in select mode ([data-select] on an ancestor); [data-selected] ticks it.
+// [data-hover] is the pointer over the card: its box, its pages' dots and its download button show,
+// and the heart leans; the heart fills while .on and pops on [data-pop].
+import type { Work } from "../../../data/works";
+import { formatCount, uid } from "../app";
+import AppIcon from "./AppIcon.astro";
+import Art from "./Art.astro";
+import Avatar from "./Avatar.astro";
+
+interface Props {
+    work: Work;
+    selected?: boolean;
+}
+const { work, selected = false } = Astro.props;
+// The pages glyph (components/pages-icon.tsx) cuts its back sheet with a mask; each needs its own id.
+const cut = uid("pages");
+// The preview's dots: one a page, up to ten.
+const MAX_DOTS = 10;
+---
+
+<div class="card" data-id={work.id} data-selected={selected || undefined} data-ai={work.ai || undefined}>
+    <div class="pic">
+        <Art work={work} class="img" />
+        <span class="check"><AppIcon name="check" size={14} stroke={2.5} /></span>
+        <span class:list={["dots", { one: work.pages === 1 }]}>{Array.from({ length: Math.min(work.pages, MAX_DOTS) }, () => <i />)}</span>
+        <span class="get"><AppIcon name="download" size={16} /></span>
+        {
+            work.pages > 1 && (
+                <span class="pages">
+                    <svg viewBox="0 0 10 10" aria-hidden="true">
+                        <mask id={cut}>
+                            <rect width="10" height="10" fill="#fff" />
+                            <rect x="-1" y="1" width="10" height="10" rx="2.5" fill="#000" />
+                        </mask>
+                        <path
+                            mask={`url(#${cut})`}
+                            fill-rule="evenodd"
+                            d="M3.75 0h4.5A1.75 1.75 0 0 1 10 1.75v4.5A1.75 1.75 0 0 1 8.25 8h-4.5A1.75 1.75 0 0 1 2 6.25v-4.5A1.75 1.75 0 0 1 3.75 0ZM3.9 1A.9.9 0 0 0 3 1.9v4.2a.9.9 0 0 0 .9.9h4.2a.9.9 0 0 0 .9-.9V1.9A.9.9 0 0 0 8.1 1Z"
+                        />
+                        <path
+                            fill-rule="evenodd"
+                            d="M1.75 2h4.5A1.75 1.75 0 0 1 8 3.75v4.5A1.75 1.75 0 0 1 6.25 10h-4.5A1.75 1.75 0 0 1 0 8.25v-4.5A1.75 1.75 0 0 1 1.75 2ZM1.9 3a.9.9 0 0 0-.9.9v4.2a.9.9 0 0 0 .9.9h4.2a.9.9 0 0 0 .9-.9V3.9a.9.9 0 0 0-.9-.9Z"
+                        />
+                    </svg>
+                    {work.pages}
+                </span>
+            )
+        }
+    </div>
+    <div class="text">
+        <b lang="ja">{work.title}</b>
+        <span class="by">
+            <Avatar id={work.artist.id} name={work.artist.name} size={18} />
+            <span class="name" lang="ja">{work.artist.name}</span>
+            <span class:list={["mark", { on: work.liked }]}>
+                <span class="heart"><AppIcon name="heart" size={11} /></span>
+                {formatCount(work.bookmarks)}
+            </span>
+        </span>
+    </div>
+</div>
+
+<style>
+    .card {
+        position: relative;
+        min-width: 0;
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-low);
+        overflow: hidden;
+        outline: calc(var(--u) * 2) solid transparent;
+        outline-offset: calc(var(--u) * -2);
+        transition:
+            outline-color 150ms var(--ease-standard),
+            scale 150ms var(--ease-standard);
+    }
+    /* Pressed by the screenshot's pointer. */
+    .card[data-press] {
+        scale: 0.98;
+    }
+    .card[data-selected] {
+        outline-color: var(--primary);
+    }
+    .pic {
+        position: relative;
+        padding: calc(var(--u) * 8);
+    }
+    .pic :global(.img) {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: calc(var(--u) * 14);
+    }
+    .check {
+        position: absolute;
+        top: calc(var(--u) * 14);
+        left: calc(var(--u) * 14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(var(--u) * 24);
+        height: calc(var(--u) * 24);
+        border-radius: calc(var(--u) * 8);
+        box-shadow: inset 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.95);
+        background: rgb(0 0 0 / 0.55);
+        color: var(--primary-foreground);
+        opacity: 0;
+        transition:
+            opacity 150ms var(--ease-standard),
+            background-color 150ms var(--ease-standard),
+            box-shadow 150ms var(--ease-standard);
+    }
+    .check :global(svg) {
+        scale: 0;
+        transition: scale 300ms var(--ease-spring);
+    }
+    :global([data-select]) .check,
+    .card[data-hover] .check {
+        opacity: 1;
+    }
+    .card[data-selected] .check {
+        background: var(--primary);
+        box-shadow: none;
+    }
+    .card[data-selected] .check :global(svg) {
+        scale: 1;
+    }
+    .pages {
+        position: absolute;
+        top: calc(var(--u) * 14);
+        right: calc(var(--u) * 14);
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 3) calc(var(--u) * 8);
+        border-radius: 999px;
+        background: rgb(30 20 15 / 0.8);
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 10.5);
+        line-height: calc(var(--u) * 14);
+        transition: opacity 150ms var(--ease-standard);
+    }
+    .pages svg {
+        width: calc(var(--u) * 10);
+        height: calc(var(--u) * 10);
+        fill: currentColor;
+    }
+    .text {
+        padding: calc(var(--u) * 4) calc(var(--u) * 14) calc(var(--u) * 14);
+    }
+    b {
+        display: block;
+        height: calc(var(--u) * 20);
+        font-size: calc(var(--u) * 14);
+        line-height: calc(var(--u) * 20);
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .by {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 6);
+        height: calc(var(--u) * 20);
+        margin-top: calc(var(--u) * 6);
+        font-size: calc(var(--u) * 12);
+        color: var(--muted-foreground);
+    }
+    .name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .mark {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 2) calc(var(--u) * 4);
+        font-family: var(--font-mono);
+    }
+    .mark.on {
+        color: oklch(64.5% 0.246 16.439);
+    }
+    .heart {
+        display: inline-flex;
+        transition: transform 300ms var(--ease-spring);
+    }
+    .mark.on :global(.icon) {
+        fill: currentColor;
+    }
+    .card[data-hover] .heart {
+        transform: rotate(-6deg) scale(1.25);
+    }
+    .mark[data-pop] .heart {
+        animation: pop 420ms var(--ease-spring);
+    }
+    @keyframes pop {
+        0% {
+            transform: scale(0.55);
+        }
+        55% {
+            transform: scale(1.3);
+        }
+    }
+
+    /* Under the pointer: the pages' dots in place of their count, and the download button. */
+    .dots {
+        position: absolute;
+        top: calc(var(--u) * 14);
+        right: calc(var(--u) * 14);
+        display: flex;
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 8) calc(var(--u) * 10);
+        border-radius: 999px;
+        background: rgb(30 20 15 / 0.8);
+        opacity: 0;
+        transition: opacity 150ms var(--ease-standard);
+    }
+    .dots.one {
+        padding-inline: calc(var(--u) * 8);
+    }
+    .dots i {
+        width: calc(var(--u) * 6);
+        height: calc(var(--u) * 6);
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.55);
+    }
+    .card[data-hover] .dots {
+        opacity: 1;
+    }
+    .card[data-hover] .pages {
+        opacity: 0;
+    }
+    .get {
+        position: absolute;
+        right: calc(var(--u) * 14);
+        bottom: calc(var(--u) * 14);
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 40);
+        height: calc(var(--u) * 40);
+        border-radius: calc(var(--u) * 12);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        opacity: 0;
+        scale: 0.9;
+        transition:
+            opacity 200ms var(--ease-standard),
+            scale 200ms var(--ease-standard);
+    }
+    .card[data-hover] .get {
+        opacity: 1;
+        scale: 1;
+    }
+</style>

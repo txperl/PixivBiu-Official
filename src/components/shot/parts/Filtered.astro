@@ -1,0 +1,27 @@
+---
+// PixivBiu's FilteredCount (features/filter/components/filtered-count.tsx): "Filtered · showing N
+// works" at the end of a list's header while page filters are set. [data-count] is the number.
+import { around } from "../../../i18n/split";
+import { m } from "../../../paraglide/messages.js";
+
+interface Props {
+    count: number;
+}
+const { count } = Astro.props;
+const [before, after] = around(m.filter_filtered_count({ count }, { locale: Astro.locals.locale }), String(count));
+---
+
+<span class="filtered">{before}<span data-count>{count}</span>{after}</span>
+
+<style>
+    .filtered {
+        flex-shrink: 0;
+        padding: 0 calc(var(--u) * 4);
+        font-size: calc(var(--u) * 12.5);
+        color: var(--outline);
+        white-space: nowrap;
+    }
+    [data-count] {
+        display: inline-block;
+    }
+</style>

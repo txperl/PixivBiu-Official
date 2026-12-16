@@ -1,47 +1,622 @@
 ---
+// The opening screenshot: PixivBiu's window, four scenes of its pages, one tab each. The tabs move on by
+// themselves while the screenshot is in view; pointing at it pauses them, choosing a tab stops them.
+// On each page a pointer shows one thing being done, so the eye knows where to look. Everything shown
+// is in the HTML, each page as its moment leaves it; the script only changes state, so without it
+// the first page shows whole.
 import { m } from "../../paraglide/messages.js";
-import SearchMock from "./SearchMock.astro";
-import ViewerMock from "./ViewerMock.astro";
+import { APP_ICONS } from "./app-icons";
+import TemplateDialog from "./parts/TemplateDialog.astro";
+import Viewer from "./parts/Viewer.astro";
+import Author from "./scenes/Author.astro";
+import Ranking from "./scenes/Ranking.astro";
+import Search from "./scenes/Search.astro";
+import Settings from "./scenes/Settings.astro";
+import { VIEWED } from "./scenes/search";
+import Window from "./Window.astro";
 
 const L = { locale: Astro.locals.locale };
 const tabs = [
     { value: "search", label: m.nav_search({}, L) },
-    { value: "filter", label: m.filter_section_general({}, L) },
-    { value: "viewer", label: m.shot_tab_viewer({}, L) },
+    { value: "ranking", label: m.nav_ranking({}, L) },
+    { value: "author", label: m.shot_tab_author({}, L) },
+    { value: "settings", label: m.nav_settings({}, L) },
 ];
 ---
 
 <section class="shot enter" style="--i:2" aria-label={m.shot_label({}, L)}>
     <div class="bar">
-        <div class="section-tabs" id="shotTabs" role="tablist">
-            <span class="pill" aria-hidden="true"></span>
-            {
-                tabs.map((t, i) => (
-                    <button type="button" role="tab" data-value={t.value} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
-                        <span>{t.label}</span>
-                    </button>
-                ))
-            }
+        <div class="scroller">
+            <div class="section-tabs" id="shotTabs" role="tablist">
+                <span class="pill" aria-hidden="true"></span>
+                {
+                    tabs.map((t, i) => (
+                        <button type="button" role="tab" data-value={t.value} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
+                            <span>{t.label}</span>
+                        </button>
+                    ))
+                }
+            </div>
         </div>
+        <!-- PixivBiu's ColorModeToggle, for the page: light ⇄ dark, pressed in dark. -->
+        <span class="toggle" data-theme-control="toggle" data-theme-motion>
+            <button type="button" id="shotMode" aria-label={m.theme_dark_mode({}, L)} aria-pressed="false">
+                <svg class="sun" viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true" set:html={APP_ICONS.sun} />
+                <svg class="moon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true" set:html={APP_ICONS.moon} />
+            </button>
+        </span>
     </div>
-    <div class="screen" id="shotFrame" data-view="search">
-        <SearchMock />
-        <ViewerMock />
+    <div class="screen" id="shotFrame" data-view="search" data-nav="search" data-panel>
+        <!-- The window's HTML holds the finished state. Where its scenes will play, until the script starts
+             the first one, each shows its first page, with no viewer, sidebar item or panel lit: the
+             finished state never paints. -->
+        <script is:inline>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const frame = document.getElementById("shotFrame");
+                frame.dataset.waiting = "";
+                delete frame.dataset.nav;
+                delete frame.dataset.panel;
+            }
+        </script>
+        <Window>
+            <Search />
+            <Ranking />
+            <Author />
+            <Settings />
+            <Viewer slot="overlay" {...VIEWED} />
+            <TemplateDialog slot="overlay" />
+        </Window>
+        <span class="cursor" aria-hidden="true">
+            <i class="ripple"></i>
+            <svg viewBox="0 0 16 22" aria-hidden="true">
+                <path d="M1 1v16.2l4.1-3.9 2.9 6.6 2.7-1.2-2.8-6.4H13.6Z"></path>
+            </svg>
+        </span>
     </div>
 </section>
 
 <script>
-    import { $, $$ } from "../../scripts/motion";
+    import { $, $$, EASE, popNumber, reduced, setText, swapText } from "../../scripts/motion";
     import { mountPill } from "../../scripts/pill";
+    import { getState, setPreference, subscribe } from "../../scripts/theme";
 
     const tabs = $("#shotTabs");
     const frame = $("#shotFrame");
+    const pill = $(".pill", tabs);
     const buttons = $$<HTMLButtonElement>("button", tabs);
-    mountPill(tabs, "aria-selected", (view) => {
-        frame.dataset.view = view;
+    const views = buttons.map((b) => b.dataset.value ?? "");
+    const scene = (name: string) => $(`[data-scene="${name}"]`, frame);
+
+    // ---------- The light/dark toggle ----------
+    const mode = $("#shotMode");
+    subscribe((s) => mode.setAttribute("aria-pressed", String(s.mode === "dark")));
+    mode.addEventListener("click", () => setPreference(getState().mode === "dark" ? "light" : "dark"));
+
+    // ---------- Timeline ----------
+    // A page's moment runs on timers that leaving the page clears; a step waiting on a cleared timer
+    // never resumes, so a moment simply stops where it was.
+    let timers: number[] = [];
+    let run = 0;
+    const wait = (ms: number) => new Promise<void>((done) => timers.push(window.setTimeout(done, ms)));
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    // Runs step(0…1) over `ms`, frame by frame, unless the moment is left.
+    function over(ms: number, step: (k: number) => void): Promise<void> {
+        const mine = run;
+        return new Promise((done) => {
+            const t0 = performance.now();
+            const tick = (now: number) => {
+                if (run !== mine) return;
+                const k = Math.min(1, (now - t0) / ms);
+                step(k);
+                if (k < 1) requestAnimationFrame(tick);
+                else done();
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+    function cancel(): void {
+        for (const t of timers) clearTimeout(t);
+        timers = [];
+        run++;
+    }
+
+    // ---------- The pointer ----------
+    // It glides to what is about to change and taps it: a press on the control, a ring at the tip.
+    const cursor = $(".cursor", frame);
+    const GLIDE = 650;
+    function point(el: Element, at: [number, number] = [0.5, 0.5]): void {
+        const f = frame.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const x = r.left - f.left + r.width * at[0];
+        const y = r.top - f.top + r.height * at[1];
+        if (cursor.dataset.shown === undefined) {
+            // First appearance: fade in a little short of the target, then glide the rest.
+            cursor.style.transition = "none";
+            cursor.style.translate = `${x + f.width * 0.06}px ${y + f.width * 0.04}px`;
+            void cursor.offsetWidth;
+            cursor.style.removeProperty("transition");
+            cursor.dataset.shown = "";
+        }
+        cursor.style.translate = `${x}px ${y}px`;
+    }
+    function press(el: HTMLElement): void {
+        el.dataset.press = "";
+        window.setTimeout(() => delete el.dataset.press, 160);
+    }
+    // `glide` is 0 when the pointer is already there.
+    async function tap(el: HTMLElement, at?: [number, number], glide = GLIDE): Promise<void> {
+        point(el, at);
+        await wait(glide);
+        delete cursor.dataset.tap;
+        void cursor.offsetWidth;
+        cursor.dataset.tap = "";
+        press(el);
+        await wait(120);
+    }
+
+    const setTab = (list: HTMLElement[], i: number) => {
+        for (const [j, t] of list.entries()) t.classList.toggle("on", i === j);
+    };
+    // SectionTabs: the pill slides from the current tab to the one chosen.
+    function slideTab(list: HTMLElement[], i: number): void {
+        const from = list.find((t) => t.classList.contains("on"));
+        const to = list[i];
+        setTab(list, i);
+        if (!from || !to || from === to) return;
+        const a = from.getBoundingClientRect();
+        const b = to.getBoundingClientRect();
+        to.animate([{ left: `${a.left - b.left}px`, right: `${b.right - a.right}px` }, { left: "0px", right: "0px" }], {
+            duration: 400,
+            easing: EASE,
+            pseudoElement: "::before",
+        });
+    }
+
+    // Cards move to where a change puts them, rather than jumping there.
+    function flip(cards: HTMLElement[], change: () => void): void {
+        const before = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
+        change();
+        for (const c of cards) {
+            const a = c.getBoundingClientRect();
+            const b = before.get(c);
+            if (!b || !a.width || !b.width || (a.left === b.left && a.top === b.top)) continue;
+            c.animate([{ translate: `${b.left - a.left}px ${b.top - a.top}px` }, { translate: "0 0" }], {
+                duration: 720,
+                easing: EASE,
+            });
+        }
+    }
+    const setOn = (group: HTMLElement, on: Element | null) => {
+        for (const c of group.children) c.classList.toggle("on", c === on);
+    };
+
+    // A scene's pages: the next one fades in over the one left, and the sidebar moves to its item.
+    function goTo(from: HTMLElement, to: HTMLElement): void {
+        from.dataset.away = "";
+        delete to.dataset.away;
+        frame.dataset.nav = to.dataset.nav ?? "";
+    }
+    // The pointer reaches a target, which shows it is under it halfway there (its [data-hover]).
+    async function reach(el: HTMLElement, hover: HTMLElement, spot?: [number, number], settle = 250): Promise<void> {
+        point(el, spot);
+        at(GLIDE * 0.5, () => {
+            hover.dataset.hover = "";
+        });
+        await wait(GLIDE + settle);
+    }
+
+    // ---------- Each page's moment ----------
+    // reset() puts the page where its moment starts; play() runs it. Without motion neither runs and
+    // the page rests as its HTML has it.
+    type Moment = { reset(): void; play(): Promise<void> };
+    const badge = $("[data-badge]", frame);
+    const unit = () => frame.getBoundingClientRect().width / 1280;
+
+    const search = scene("search");
+    const [homeView, resultsView] = $$(".view", search) as [HTMLElement, HTMLElement];
+    const box = $(".box", homeView);
+    const typed = $("[data-typed]", homeView);
+    const keyword = $("[data-typed]", resultsView).textContent ?? "";
+    const act = $("[data-act]", frame);
+    const panel = $(".panel", search);
+    const sortName = $("[data-sort]", search);
+    const sortField = sortName.parentElement as HTMLElement;
+    const sortMenu = $("[data-menu]", search);
+    const byBookmarks = $('[data-v="bookmarks_desc"]', sortMenu);
+    const ai = $('[data-filter="ai"]', search);
+    const results = $(".results", search);
+    const found = $$(".card", results);
+    const opened = $(`.card[data-id="${results.dataset.open}"]`, results);
+    const searchCount = $("[data-count]", resultsView);
+    const searchCounts = (results.dataset.counts ?? "").split(",");
+    const latest = (results.dataset.latest ?? "").split(",");
+    const dialog = $(".viewer .dialog", frame);
+    const download = $("[data-get]", dialog);
+    // Newest first is the cards' CSS order; bookmark order is the DOM's.
+    const sortBy = (by: "latest" | "bookmarks") => {
+        for (const c of found) c.style.order = by === "latest" ? String(latest.indexOf(c.dataset.id ?? "")) : "";
+    };
+    // A filter takes cards out: they fade, then the rest close up.
+    async function filterOut(which: string): Promise<void> {
+        const gone = found.filter((c) => c.matches(which));
+        for (const c of gone) c.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], { duration: 180, fill: "forwards" });
+        await wait(180);
+        flip(found, () => delete results.dataset.showAi);
+        for (const c of gone) for (const a of c.getAnimations()) a.cancel();
+    }
+
+    const ranking = scene("ranking");
+    const rankBody = $(".body", ranking);
+    const rankCount = $(".periods [data-count]", ranking);
+    const rankLabel = $(".date .label", ranking);
+    const [dayCount = "", weekCount = "", monthCount = ""] = (rankBody.dataset.counts ?? "").split(",");
+    const month = $('.list[data-key="month"]', ranking);
+    const monthGrid = $(".grid", month);
+    const monthCards = $$(".card", month);
+    const selection = $(".selection", ranking);
+    const picked = $("[data-count]", selection);
+    const adding = $("[data-done]", selection);
+    const all = $("[data-all]", selection);
+    const go = $("[data-go]", selection);
+    function setPeriod(key: "week" | "month", count: string): void {
+        rankBody.dataset.period = key;
+        swapText(rankLabel, rankLabel.dataset[key] ?? "");
+        popNumber(rankCount, count);
+    }
+
+    const author = scene("author");
+    const [foundView, profileView] = $$(".view", author) as [HTMLElement, HTMLElement];
+    const userTabs = $$(".tab", foundView);
+    const foundBody = $(".body", foundView);
+    const authorName = $(".user .name", foundView);
+    const marked = $("[data-marked]", profileView);
+    const markedCard = $(`.card[data-id="${marked.dataset.marked}"]`, marked);
+    const heart = $(".mark", markedCard);
+    const chooser = $("[data-chooser]", profileView);
+    const tagsItem = $("[data-tags]", chooser);
+    const editor = $("[data-editor]", profileView);
+    const tagBox = $(".tags", editor);
+    const chips = $$(".chip", tagBox);
+    const tagCount = $("[data-n]", editor);
+    const save = $("[data-save]", editor);
+    const PICKS = ["港町", "夜景"];
+    // The chooser over the heart, its right edge on the heart's, 6 above; the editor 8 right of Tags,
+    // their bottoms level (laid out where they will be, before they grow in).
+    function placePopovers(): void {
+        const u = unit();
+        const v = profileView.getBoundingClientRect();
+        const h = heart.getBoundingClientRect();
+        chooser.style.right = `${v.right - h.right}px`;
+        chooser.style.bottom = `${v.bottom - h.top + 6 * u}px`;
+        const right = chooser.offsetLeft + tagsItem.offsetLeft + tagsItem.offsetWidth;
+        const bottom = chooser.offsetTop + tagsItem.offsetTop + tagsItem.offsetHeight;
+        editor.style.left = `${right + 12 * u}px`;
+        editor.style.top = `${bottom - editor.offsetHeight}px`;
+    }
+    // A tag picked fills and moves up to the others picked, at the front.
+    function pick(chip: HTMLElement, n: number): void {
+        flip(chips, () => {
+            const rest = [...tagBox.children].find((c) => !c.classList.contains("on")) ?? null;
+            chip.classList.add("on");
+            tagBox.insertBefore(chip, rest);
+        });
+        popNumber(tagCount, n);
+    }
+
+    const settings = scene("settings");
+    // The file name's template, and the row that says whether it has been edited.
+    const fileTemplate = $("[data-template]", settings);
+    const fileRow = fileTemplate.closest<HTMLElement>(".row") ?? settings;
+    const tpl = $(".tpl", frame);
+    const editing = $(".dialog", tpl);
+    const templateEditor = $("[data-editor]", tpl);
+    const authorField = $('[data-field="author"]', tpl);
+    const done = $("[data-done]", tpl);
+
+    const MOMENTS: Record<string, Moment> = {
+        search: {
+            reset() {
+                goTo(resultsView, homeView);
+                setText(typed, "");
+                delete box.dataset.focus;
+                delete sortMenu.dataset.open;
+                delete byBookmarks.dataset.hover;
+                delete panel.dataset.sorted;
+                setText(sortName, sortName.dataset.latest ?? "");
+                sortBy("latest");
+                delete panel.dataset.scrolled;
+                setOn(ai, $('[data-v="any"]', ai));
+                results.dataset.showAi = "";
+                searchCount.textContent = searchCounts[0] ?? "";
+                frame.dataset.shut = "";
+                delete dialog.dataset.sent;
+            },
+            async play() {
+                // The keyword, typed on the home page and sent with Enter.
+                await wait(500);
+                await tap(box, [0.25, 0.5]);
+                box.dataset.focus = "";
+                await wait(350);
+                for (const ch of keyword) {
+                    typed.textContent += ch;
+                    await wait(220);
+                }
+                await wait(600);
+                delete box.dataset.focus;
+                goTo(homeView, resultsView);
+                await wait(700);
+                // The filter panel opens beside the results, which make room for it.
+                await tap(act);
+                flip(found, () => {
+                    frame.dataset.panel = "";
+                });
+                panel.animate([{ translate: `${panel.offsetWidth * 0.25}px 0`, opacity: 0 }, { translate: "0 0", opacity: 1 }], {
+                    duration: 450,
+                    easing: EASE,
+                });
+                await wait(700);
+                // Most bookmarked, from the sort's menu.
+                await tap(sortField);
+                sortMenu.dataset.open = "";
+                await wait(300);
+                await reach(byBookmarks, byBookmarks, [0.4, 0.5], 150);
+                await tap(byBookmarks, [0.4, 0.5], 0);
+                delete sortMenu.dataset.open;
+                swapText(sortName, sortName.dataset.bookmarks ?? "");
+                panel.dataset.sorted = "";
+                await wait(160);
+                flip(found, () => sortBy("bookmarks"));
+                await wait(900);
+                // No AI works.
+                panel.dataset.scrolled = "";
+                await wait(500);
+                const exclude = $('[data-v="exclude"]', ai);
+                await tap(exclude);
+                setOn(ai, exclude);
+                popNumber(searchCount, searchCounts[1] ?? "");
+                await filterOut("[data-ai]");
+                await wait(700);
+                // A work opens, and is downloaded.
+                await tap(opened, [0.5, 0.4]);
+                delete frame.dataset.shut;
+                await wait(1000);
+                await tap(download);
+                dialog.dataset.sent = "";
+            },
+        },
+        ranking: {
+            reset() {
+                rankBody.dataset.period = "day";
+                setText(rankLabel, rankLabel.dataset.day ?? "");
+                rankCount.textContent = dayCount;
+                delete selection.dataset.sent;
+                delete selection.dataset.adding;
+                selection.dataset.idle = "";
+                delete monthGrid.dataset.select;
+                for (const c of monthCards) {
+                    delete c.dataset.selected;
+                    delete c.dataset.hover;
+                }
+                picked.textContent = "1";
+                setText(all, all.dataset.some ?? "");
+            },
+            async play() {
+                const [first, ...rest] = monthCards;
+                if (!first) return;
+                await wait(500);
+                await tap($('.periods [data-key="week"]', ranking));
+                setPeriod("week", weekCount);
+                await wait(1000);
+                await tap($('.periods [data-key="month"]', ranking));
+                setPeriod("month", monthCount);
+                await wait(1000);
+                // The pointer reaches a card, which shows its box; ticking it starts selecting.
+                const box = $(".check", first);
+                await reach(box, first);
+                await tap(box, undefined, 0);
+                first.dataset.selected = "";
+                monthGrid.dataset.select = "";
+                delete first.dataset.hover;
+                delete selection.dataset.idle;
+                await wait(700);
+                await tap(all);
+                rest.forEach((c, i) => {
+                    at(i * 45, () => {
+                        c.dataset.selected = "";
+                    });
+                });
+                popNumber(picked, monthCount);
+                swapText(all, all.dataset.none ?? "");
+                await wait(700);
+                await tap(go);
+                adding.textContent = "0";
+                selection.dataset.adding = "";
+                await over(1000, (k) => {
+                    adding.textContent = String(Math.round(k * Number(monthCount)));
+                });
+                await wait(200);
+                selection.dataset.sent = "";
+                delete selection.dataset.adding;
+                delete monthGrid.dataset.select;
+                for (const c of monthCards) delete c.dataset.selected;
+                badge.textContent = monthCount;
+                await wait(500);
+                point(badge, [0.5, 0.6]);
+            },
+        },
+        author: {
+            reset() {
+                goTo(profileView, foundView);
+                setTab(userTabs, 0);
+                foundBody.dataset.tab = "works";
+                delete authorName.dataset.hover;
+                delete markedCard.dataset.hover;
+                heart.classList.remove("on");
+                delete heart.dataset.pop;
+                delete chooser.dataset.open;
+                delete editor.dataset.open;
+                delete tagsItem.dataset.hover;
+                for (const c of chips) {
+                    c.classList.remove("on");
+                    tagBox.append(c);
+                }
+                tagCount.textContent = "0";
+            },
+            async play() {
+                const users = userTabs[1];
+                if (!users) return;
+                // The search's users; the author's name leads to their page.
+                await wait(500);
+                await tap(users);
+                slideTab(userTabs, 1);
+                foundBody.dataset.tab = "users";
+                await wait(900);
+                await reach(authorName, authorName, [0.4, 0.55], 300);
+                await tap(authorName, [0.4, 0.55], 0);
+                goTo(foundView, profileView);
+                await wait(1000);
+                // On a work's heart, the chooser opens; Tags opens the editor beside it.
+                placePopovers();
+                await reach(heart, markedCard, [0.3, 0.5]);
+                chooser.dataset.open = "";
+                await wait(500);
+                await reach(tagsItem, tagsItem, [0.3, 0.5], 150);
+                editor.dataset.open = "";
+                delete markedCard.dataset.hover;
+                await wait(700);
+                // Two tags, then Bookmark.
+                for (const [i, name] of PICKS.entries()) {
+                    const chip = chips.find((c) => c.dataset.tag === name);
+                    if (!chip) continue;
+                    await tap(chip);
+                    pick(chip, i + 1);
+                    await wait(450);
+                }
+                await wait(200);
+                await tap(save);
+                delete editor.dataset.open;
+                delete chooser.dataset.open;
+                delete tagsItem.dataset.hover;
+                heart.classList.add("on");
+                heart.dataset.pop = "";
+            },
+        },
+        settings: {
+            reset() {
+                delete fileRow.dataset.custom;
+                delete tpl.dataset.open;
+                editing.dataset.step = "0";
+            },
+            async play() {
+                await wait(600);
+                await tap(fileTemplate, [0.4, 0.5]);
+                tpl.dataset.open = "";
+                await wait(700);
+                await tap(templateEditor, [0.02, 0.5]);
+                editing.dataset.step = "1";
+                await wait(400);
+                await tap(authorField);
+                editing.dataset.step = "2";
+                await wait(700);
+                editing.dataset.step = "3";
+                await wait(1400);
+                await tap(done);
+                delete tpl.dataset.open;
+                fileRow.dataset.custom = "";
+                await wait(300);
+                point(fileTemplate, [0.4, 0.8]);
+            },
+        },
+    };
+
+    // ---------- Showing a page ----------
+    let current = views[0] ?? "";
+    let seen = false;
+    function show(view: string): void {
+        enter(view);
+        if (!reduced) void MOMENTS[view]?.play();
+    }
+    function enter(view: string): void {
+        cancel();
+        current = view;
         for (const b of buttons) b.tabIndex = b.dataset.value === view ? 0 : -1;
+        // The scene comes in already where its moment starts: everything but the crossfade changes at once.
+        frame.dataset.still = "";
+        frame.dataset.view = view;
+        if (!reduced) MOMENTS[view]?.reset();
+        // The window around the page shown: its sidebar item, and its filter panel open if it has one.
+        const page = $(".view:not([data-away])", scene(view));
+        frame.dataset.nav = page.dataset.nav ?? "";
+        frame.toggleAttribute("data-panel", page.querySelector(".panel") !== null);
+        badge.textContent = "";
+        delete frame.dataset.waiting;
+        void frame.offsetWidth;
+        delete frame.dataset.still;
+    }
+    // Before it is seen, the first scene already waits where its moment starts.
+    enter(current);
+
+    // ---------- Moving on by itself ----------
+    // The pill's fill is the clock: it grows over the page's time and its end moves to the next page,
+    // so pausing the animation pauses the tour. Each page stays as long as its moment needs.
+    const DWELL: Record<string, number> = {
+        search: 14000,
+        ranking: 11000,
+        author: 12000,
+        settings: 8500,
+    };
+    let auto = !reduced;
+    let inView = false;
+    let pointing = false;
+    const setPill = mountPill(tabs, "aria-selected", (view) => {
+        stop();
+        show(view);
     });
-    // ← → move between views.
+    function sync(): void {
+        tabs.dataset.paused = String(!(inView && !pointing && !document.hidden));
+    }
+    function restart(): void {
+        if (!auto) return;
+        tabs.style.setProperty("--dwell", `${DWELL[current] ?? 6500}ms`);
+        delete tabs.dataset.auto;
+        void pill.offsetWidth;
+        tabs.dataset.auto = "";
+    }
+    function stop(): void {
+        auto = false;
+        delete tabs.dataset.auto;
+    }
+    pill.addEventListener("animationend", () => {
+        if (!auto) return;
+        const next = views[(views.indexOf(current) + 1) % views.length] ?? current;
+        setPill(next, true);
+        show(next);
+        restart();
+    });
+
+    new IntersectionObserver(
+        ([e]) => {
+            inView = e?.isIntersecting ?? false;
+            sync();
+            if (inView && !seen) {
+                seen = true;
+                show(current);
+                restart();
+            }
+        },
+        { threshold: 0.5 },
+    ).observe(frame);
+    frame.addEventListener("pointerenter", () => {
+        pointing = true;
+        sync();
+    });
+    frame.addEventListener("pointerleave", () => {
+        pointing = false;
+        sync();
+    });
+    document.addEventListener("visibilitychange", sync);
+
+    // ← → move between pages, and take over from the tour like a click.
     tabs.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
@@ -54,30 +629,132 @@ const tabs = [
 </script>
 
 <style>
+    /* One space runs down the block: above the tabs and between them and the window they drive; below the
+       window, twice that, room for its shadow. (The bar is its 40px toggle tall; the tabs' 36px
+       pill, 2px inside it at either side, is the edge the eye takes.) */
     .shot {
-        padding: 28px var(--pad) 52px;
+        --space: 24px;
+        padding: calc(var(--space) - 2px) var(--pad) calc(var(--space) * 2);
         border-bottom: 1px solid var(--hairline);
+        /* How long a page shows while the tabs move on by themselves (the script sets each page's). */
+        --dwell: 6500ms;
     }
     .bar {
-        margin-bottom: 18px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 16px;
+        gap: 12px;
+        margin-bottom: calc(var(--space) - 2px);
     }
+    /* It clips only to scroll, so it reaches 16 into the page's margin on either side: the pill's
+       spring carries it a little past the first and last tabs. */
+    .scroller {
+        flex: 1;
+        min-width: 0;
+        margin: -4px -16px;
+        padding: 4px 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .scroller::-webkit-scrollbar {
+        display: none;
+    }
+    /* The tour's clock: a faint fill across the current tab. */
+    .scroller :global(.pill) {
+        overflow: hidden;
+    }
+    .scroller :global(.pill)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--secondary-foreground) 7%, transparent);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+    }
+    .scroller :global([data-auto] .pill)::after {
+        animation: dwell var(--dwell) linear forwards;
+    }
+    .scroller :global([data-paused="true"] .pill)::after {
+        animation-play-state: paused;
+    }
+    @keyframes dwell {
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    /* ColorModeToggle: a round ghost button, tinted while dark; the glyphs swap with a springy spin. */
+    .toggle {
+        flex-shrink: 0;
+    }
+    .toggle button {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--muted-foreground);
+        cursor: pointer;
+        transition:
+            background-color 300ms var(--ease-standard),
+            color 300ms var(--ease-standard);
+    }
+    .toggle button:hover {
+        background: color-mix(in srgb, var(--foreground) 5%, transparent);
+        color: var(--foreground);
+    }
+    :global(.dark) .toggle button {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    .toggle button:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+    .toggle svg {
+        grid-area: 1 / 1;
+        width: 20px;
+        height: 20px;
+        transition:
+            rotate 500ms var(--ease-spring),
+            scale 500ms var(--ease-spring),
+            opacity 500ms var(--ease-spring);
+    }
+    .moon,
+    :global(.dark) .sun {
+        rotate: -90deg;
+        scale: 0;
+        opacity: 0;
+    }
+    :global(.dark) .sun {
+        rotate: 90deg;
+    }
+    :global(.dark) .moon {
+        rotate: 0deg;
+        scale: 1;
+        opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .toggle svg {
+            transition: none;
+        }
+    }
+
     .screen {
         position: relative;
         aspect-ratio: 16 / 10;
         border-radius: 14px;
         overflow: hidden;
-        background: var(--surface-mid);
+        background: var(--background);
         border: 1px solid var(--hairline-strong);
         box-shadow:
             0 1px 2px rgb(24 14 10 / 0.04),
             0 14px 32px -16px rgb(24 14 10 / 0.12),
             0 38px 80px -34px rgb(24 14 10 / 0.16);
         isolation: isolate;
-        /* The mocks are drawn on a 1280×800 grid; --u is one unit of it at the frame's width. */
+        /* The window is drawn on a 1280×800 grid; --u is one unit of it at the frame's width. */
         container-type: inline-size;
     }
     :global(.dark) .screen {
@@ -89,30 +766,108 @@ const tabs = [
         --u: calc(100cqw / 1280);
         position: absolute;
         inset: 0;
-        transform-origin: 100% 0;
-        transition:
-            opacity 360ms var(--ease-standard),
-            transform 900ms var(--ease-emphasized),
-            visibility 0s;
     }
-    /* The filter view zooms into the search page's filter panel. */
-    .screen[data-view="filter"] > :global(.search) {
-        transform: scale(1.45);
-    }
-    .screen[data-view="viewer"] > :global(.search),
-    .screen:not([data-view="viewer"]) > :global(.viewer) {
+    /* The page shown crossfades in; the others are out of the way. */
+    .screen :global(.scene) {
         opacity: 0;
         visibility: hidden;
-        pointer-events: none;
         transition:
-            opacity 360ms var(--ease-standard),
-            transform 900ms var(--ease-emphasized),
-            visibility 0s 360ms;
+            opacity 320ms var(--ease-standard),
+            visibility 0s 320ms;
+    }
+    .screen[data-view="search"] :global([data-scene="search"]),
+    .screen[data-view="ranking"] :global([data-scene="ranking"]),
+    .screen[data-view="author"] :global([data-scene="author"]),
+    .screen[data-view="settings"] :global([data-scene="settings"]) {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 320ms var(--ease-standard);
+    }
+    .screen[data-waiting] :global(.scene > .view:first-child) {
+        opacity: 1;
+        visibility: visible;
+    }
+    .screen[data-waiting] :global(.scene > .view:not(:first-child)),
+    .screen[data-waiting] :global(.viewer) {
+        visibility: hidden;
+    }
+    .screen[data-still] :global(*:not(.scene)),
+    .screen[data-still] :global(*::before),
+    .screen[data-still] :global(*::after) {
+        /* biome-ignore lint/complexity/noImportantStyles: must beat every component's own transition for the one frame a scene comes in */
+        transition: none !important;
+    }
+    /* The pointer: a plain arrow, its tip on the spot; a soft ring of the theme colour where it taps.
+       It steps aside while a real pointer is over the window. */
+    .cursor {
+        --u: calc(100cqw / 1280);
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 10;
+        width: max(11px, calc(var(--u) * 18));
+        pointer-events: none;
+        opacity: 0;
+        transition:
+            translate 650ms var(--ease-emphasized),
+            opacity 250ms var(--ease-standard);
+    }
+    .cursor[data-shown] {
+        opacity: 1;
+    }
+    .screen:hover .cursor {
+        opacity: 0;
+    }
+    .cursor svg {
+        position: relative;
+        display: block;
+        width: 100%;
+        margin: -6% 0 0 -6%;
+        overflow: visible;
+        filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3));
+    }
+    .cursor path {
+        fill: #1a1a1a;
+        stroke: #fff;
+        stroke-width: 1.3;
+        stroke-linejoin: round;
+    }
+    .ripple {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: calc(var(--u) * 44);
+        height: calc(var(--u) * 44);
+        margin: calc(var(--u) * -22) 0 0 calc(var(--u) * -22);
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--primary) 32%, transparent);
+        opacity: 0;
+    }
+    .cursor[data-tap] .ripple {
+        animation: tap 560ms var(--ease-out);
+    }
+    @keyframes tap {
+        from {
+            scale: 0.2;
+            opacity: 1;
+        }
+        to {
+            scale: 1;
+            opacity: 0;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .screen :global(.scene) {
+            transition: none;
+        }
+        .cursor {
+            display: none;
+        }
     }
 
     @media (max-width: 960px) {
         .shot {
-            padding-bottom: 36px;
+            --space: 16px;
         }
     }
 </style>

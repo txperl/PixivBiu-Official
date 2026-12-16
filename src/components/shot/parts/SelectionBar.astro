@@ -1,0 +1,130 @@
+---
+// PixivBiu's SelectionActionBar (features/downloads/components/selection-action-bar.tsx): the inverse
+// pill over the bottom right of the page while selecting, and the note it leaves once the works are
+// sent. [data-count] is the number selected; while the works are sent the count gives way to
+// "Adding n/N…" ([data-adding], n in [data-done]); [data-sent] swaps the pill for the note, and
+// [data-idle] hides both, as before anything is selected.
+import { around } from "../../../i18n/split";
+import { m } from "../../../paraglide/messages.js";
+import AppIcon from "./AppIcon.astro";
+
+interface Props {
+    count: number;
+    sent: number;
+    // Everything selected: the button offers to deselect.
+    all?: boolean;
+}
+const { count, sent, all = false } = Astro.props;
+const L = { locale: Astro.locals.locale };
+const [before, after] = around(m.downloads_selection_count({ count }, L), String(count));
+const [addBefore, addAfter] = around(m.downloads_selection_adding({ completed: 0, total: sent }, L), "0");
+---
+
+<div class="selection">
+    <span class="bar">
+        <span class="status">
+            <span class="count">{before}<span data-count>{count}</span>{after}</span>
+            <span class="adding">{addBefore}<span data-done>0</span>{addAfter}</span>
+        </span>
+        <span class="pill ghost" data-all data-some={m.downloads_selection_all({}, L)} data-none={m.downloads_selection_deselect({}, L)}>
+            {all ? m.downloads_selection_deselect({}, L) : m.downloads_selection_all({}, L)}
+        </span>
+        <span class="pill go" data-go><AppIcon name="download" size={15} stroke={1.9} />{m.downloads_selection_download({}, L)}</span>
+        <span class="pill ghost close"><AppIcon name="close" size={14} stroke={2} /></span>
+    </span>
+    <span class="note">{m.downloads_selection_added({ count: sent }, L)}</span>
+</div>
+
+<style>
+    .selection {
+        position: absolute;
+        right: calc(var(--u) * 16);
+        bottom: calc(var(--u) * 16);
+        display: grid;
+        justify-items: end;
+        align-items: end;
+    }
+    .bar,
+    .note {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        border-radius: 999px;
+        background: var(--inverse-surface);
+        color: var(--inverse-on-surface);
+        box-shadow:
+            0 10px 15px -3px rgb(0 0 0 / 0.1),
+            0 4px 6px -4px rgb(0 0 0 / 0.1);
+        transition:
+            opacity 200ms var(--ease-standard),
+            translate 300ms var(--ease-emphasized);
+    }
+    .bar {
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 16);
+        font-size: calc(var(--u) * 13);
+    }
+    /* One or the other, as the App swaps the text: the bar is as wide as what it says. */
+    .status {
+        padding-right: calc(var(--u) * 8);
+        font-weight: 500;
+    }
+    .adding,
+    :global([data-adding]) .count {
+        display: none;
+    }
+    :global([data-adding]) .adding {
+        display: inline;
+    }
+    [data-count],
+    [data-done] {
+        display: inline-block;
+        font-variant-numeric: tabular-nums;
+    }
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 32);
+        border-radius: 999px;
+        transition:
+            scale 150ms var(--ease-standard),
+            background-color 150ms var(--ease-standard);
+    }
+    .pill[data-press] {
+        scale: 0.96;
+    }
+    .ghost {
+        padding: 0 calc(var(--u) * 12);
+        color: color-mix(in srgb, var(--inverse-on-surface) 70%, transparent);
+    }
+    .ghost[data-press] {
+        background: color-mix(in srgb, var(--inverse-on-surface) 12%, transparent);
+    }
+    .close {
+        justify-content: center;
+        width: calc(var(--u) * 32);
+        padding: 0;
+    }
+    .go {
+        gap: calc(var(--u) * 6);
+        padding: 0 calc(var(--u) * 14);
+        background: var(--inverse-primary);
+        color: var(--inverse-surface);
+        font-weight: 500;
+    }
+    .note {
+        padding: calc(var(--u) * 8) calc(var(--u) * 16);
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 16);
+    }
+    .note,
+    .selection[data-idle] .bar,
+    :global([data-sent]) .bar {
+        opacity: 0;
+        translate: 0 calc(var(--u) * 8);
+    }
+    :global([data-sent]) .note {
+        opacity: 1;
+        translate: 0 0;
+    }
+</style>

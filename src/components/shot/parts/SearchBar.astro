@@ -1,0 +1,77 @@
+---
+// PixivBiu's SearchBar (features/search/components/search-bar.tsx): the magnifier, then the keyword or
+// the placeholder; Enter sends it. The slot is what follows it on its row. A box being typed in is
+// [data-focus], with a caret after the keyword ([data-typed]).
+import { m } from "../../../paraglide/messages.js";
+import AppIcon from "./AppIcon.astro";
+
+interface Props {
+    value?: string;
+}
+const { value = "" } = Astro.props;
+---
+
+<div class="row">
+    <span class="box">
+        <span class="icon"><AppIcon name="search" size={20} /></span>
+        <span class="text">
+            <span class="typed" lang="ja" data-typed>{value}</span><span class="hint">{m.search_bar_placeholder({}, { locale: Astro.locals.locale })}</span>
+        </span>
+    </span>
+    <slot />
+</div>
+
+<style>
+    .row {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+        padding-top: calc(var(--u) * 4);
+    }
+    .box {
+        flex: 1;
+        max-width: calc(var(--u) * 560);
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+        height: calc(var(--u) * 48);
+        padding: 0 calc(var(--u) * 16);
+        border-radius: calc(var(--u) * 28);
+        background: color-mix(in srgb, var(--muted) 60%, transparent);
+        font-size: calc(var(--u) * 16);
+        transition: background-color 150ms var(--ease-standard);
+    }
+    .box[data-focus] {
+        background: var(--muted);
+    }
+    .icon {
+        display: flex;
+        color: var(--muted-foreground);
+    }
+    .text {
+        display: flex;
+        align-items: center;
+    }
+    .hint {
+        color: var(--muted-foreground);
+    }
+    .typed:not(:empty) + .hint {
+        display: none;
+    }
+    .box[data-focus] .text::after {
+        content: "";
+        width: calc(var(--u) * 1.5);
+        height: calc(var(--u) * 20);
+        margin-left: calc(var(--u) * 1);
+        background: var(--primary);
+        animation: caret 1s steps(1) infinite;
+    }
+    .box[data-focus] .typed:empty + .hint {
+        order: 1;
+    }
+    @keyframes caret {
+        50% {
+            opacity: 0;
+        }
+    }
+</style>

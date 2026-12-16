@@ -1,0 +1,30 @@
+---
+// A work's picture: the square (or other) cut the card shows, from one optimised copy per picture.
+import { getImage } from "astro:assets";
+import type { Work } from "../../../data/works";
+
+interface Props {
+    work: Work;
+    class?: string;
+    // Where to cut, when not where the work's own card cuts it.
+    focus?: number;
+}
+const { work, class: className, focus = work.focus } = Astro.props;
+const img = await getImage({ src: work.art, width: 720, format: "webp", quality: 74 });
+---
+
+<img
+    class:list={["art", className]}
+    src={img.src}
+    alt=""
+    decoding="async"
+    draggable="false"
+    style={`object-position:${focus}% 50%`}
+/>
+
+<style>
+    .art {
+        display: block;
+        object-fit: cover;
+    }
+</style>

@@ -1,0 +1,49 @@
+---
+// Searching, from the home page's box to the results (pages/search/results.tsx). On entry the keyword
+// is typed on the home page and sent, the results come up, the filter panel opens, the sort goes from
+// newest to Most bookmarked (which Pixiv keeps for Premium and PixivBiu does for everyone), the page
+// filters drop AI works, and a work opens in the viewer (Window's overlay, from search.ts). The HTML
+// shows the results with all of it done.
+import { ALL_WORKS } from "../../../data/works";
+import { m } from "../../../paraglide/messages.js";
+import Filtered from "../parts/Filtered.astro";
+import FilterPanel from "../parts/FilterPanel.astro";
+import Grid from "../parts/Grid.astro";
+import Page from "../parts/Page.astro";
+import Scene from "../parts/Scene.astro";
+import SearchBar from "../parts/SearchBar.astro";
+import Tabs from "../parts/Tabs.astro";
+import Home from "./Home.astro";
+import { VIEWED } from "./search";
+
+const L = { locale: Astro.locals.locale };
+// Eleven cards: the rows that show, and the rest there for the sort to bring up.
+const works = [...ALL_WORKS].sort((a, b) => b.bookmarks - a.bookmarks).slice(0, 11);
+// Newest first, as each card's place in that order.
+const latest = [...works].sort((a, b) => a.age - b.age).map((w) => w.id);
+// Filtered counts: everything, then without AI works (shown).
+const COUNTS = [96, 81];
+---
+
+<Scene name="search">
+    <Home />
+    <Page nav="search">
+        <SearchBar value="夜景" />
+        <Tabs items={[m.search_results_tab_illust({}, L), m.search_results_tab_user({}, L)]}>
+            <Filtered count={COUNTS[1] ?? 0} />
+        </Tabs>
+        <div class="results" data-latest={latest.join(",")} data-counts={COUNTS.join(",")} data-open={VIEWED.work.id}>
+            <Grid works={works} />
+        </div>
+        <FilterPanel slot="panel" />
+    </Page>
+</Scene>
+
+<style>
+    .results :global([data-ai]) {
+        display: none;
+    }
+    .results[data-show-ai] :global([data-ai]) {
+        display: block;
+    }
+</style>

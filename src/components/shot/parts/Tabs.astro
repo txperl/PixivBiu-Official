@@ -1,0 +1,54 @@
+---
+// PixivBiu's SectionTabs (components/section-tabs.tsx): text tabs, the current one on the secondary
+// pill (its ::before, which Shot.astro slides from the tab before); the slot is the bar's trailing end.
+interface Props {
+    items: string[];
+    active?: number;
+}
+const { items, active = 0 } = Astro.props;
+---
+
+<div class="tabs">
+    <div class="list">{items.map((t, i) => <span class:list={["tab", { on: i === active }]}>{t}</span>)}</div>
+    <slot />
+</div>
+
+<style>
+    .tabs {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 8);
+        min-width: 0;
+    }
+    .list {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        min-width: 0;
+        isolation: isolate;
+    }
+    .tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 36);
+        padding: 0 calc(var(--u) * 14);
+        border-radius: 999px;
+        color: var(--muted-foreground);
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+        transition: color 200ms var(--ease-standard);
+    }
+    .tab.on {
+        color: var(--secondary-foreground);
+    }
+    .tab.on::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 999px;
+        background: var(--secondary);
+    }
+</style>

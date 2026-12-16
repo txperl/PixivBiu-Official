@@ -1,7 +1,7 @@
 ---
-// PixivBiu's four interface languages. Each button holds the cell's two lines in its own language;
-// the page's language starts chosen.
-import { LOCALES } from "../../i18n/locales";
+// PixivBiu's four interface languages; each name opens the page in its language, the list staying where
+// it was on screen (scripts/locale-links.ts). The page's own language is the current one.
+import { LOCALES, localeUrl } from "../../i18n/locales";
 import { m } from "../../paraglide/messages.js";
 import Cell from "../ui/Cell.astro";
 
@@ -10,46 +10,16 @@ const L = { locale };
 ---
 
 <Cell span="third" edge="r" sep title={m.langs_title({}, L)} desc={m.langs_desc({}, L)}>
-    <div class="grid" id="langGrid" role="group" aria-label={m.cfg_app_language({}, L)}>
+    <nav class="grid" id="languages" aria-label={m.cfg_app_language({}, L)} data-keep>
         {
             LOCALES.map((l) => (
-                <button
-                    type="button"
-                    lang={l.code}
-                    data-title={m.langs_title({}, { locale: l.code })}
-                    data-desc={m.langs_desc({}, { locale: l.code })}
-                    aria-pressed={l.code === locale}
-                >
+                <a href={localeUrl(l.code)} lang={l.code} hreflang={l.code} aria-current={l.code === locale ? "page" : undefined} data-locale-link>
                     {l.name}
-                </button>
+                </a>
             ))
         }
-    </div>
+    </nav>
 </Cell>
-
-<script>
-    import { $, $$, swap } from "../../scripts/motion";
-
-    const grid = $("#langGrid");
-    const cell = grid.closest(".inner") as HTMLElement;
-    grid.addEventListener("click", (e) => {
-        const b = (e.target as Element).closest<HTMLButtonElement>("button");
-        if (!b) return;
-        for (const x of $$("button", grid)) x.setAttribute("aria-pressed", String(x === b));
-        const h = $("h3", cell);
-        const p = $(":scope > p", cell);
-        // The lines take the chosen language, so its fonts and line breaking apply.
-        for (const [el, text] of [
-            [h, b.dataset.title],
-            [p, b.dataset.desc],
-        ] as const) {
-            swap(el, b.lang, () => {
-                el.lang = b.lang;
-                el.textContent = text ?? "";
-            });
-        }
-    });
-</script>
 
 <style>
     /* Bare text has leading above its glyphs; lift it so the characters meet the boxes' top edge. */
@@ -59,23 +29,20 @@ const L = { locale };
         gap: 4px 18px;
         margin-top: -6px;
     }
-    button {
-        border: none;
-        background: none;
+    a {
         padding: 2px 0;
-        text-align: left;
+        text-decoration: none;
         font-family: var(--font-sans);
         font-size: 17px;
         font-weight: 500;
         letter-spacing: -0.01em;
         color: var(--outline);
-        cursor: pointer;
         transition: color 180ms var(--ease-standard);
     }
-    button:hover {
+    a:hover {
         color: var(--muted-foreground);
     }
-    button[aria-pressed="true"] {
+    a[aria-current="page"] {
         color: var(--foreground);
     }
 </style>

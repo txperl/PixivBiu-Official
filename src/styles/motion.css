@@ -6,7 +6,8 @@
         opacity 520ms var(--ease-emphasized),
         transform 620ms var(--ease-spring-soft);
 }
-.js [data-reveal].revealed {
+.js [data-reveal].revealed,
+.js[data-landing] [data-reveal] {
     opacity: 1;
     transform: translateY(0);
 }

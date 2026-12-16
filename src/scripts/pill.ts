@@ -1,8 +1,12 @@
 // PixivBiu's sliding-pill controls (SectionTabs, Segmented): the pill snaps on layout changes and
-// slides when the choice changes. Returns a setter that moves the choice without animating.
+// slides when the choice changes. Returns a setter that moves the choice, snapping unless told to slide.
 import { $, $$ } from "./motion";
 
-export function mountPill(root: HTMLElement, attr: string, onPick: (value: string) => void): (value: string) => void {
+export function mountPill(
+    root: HTMLElement,
+    attr: string,
+    onPick: (value: string) => void,
+): (value: string, slide?: boolean) => void {
     const pill = $(".pill", root);
     const items = $$<HTMLButtonElement>("button", root);
     function place(animate: boolean): void {
@@ -25,9 +29,9 @@ export function mountPill(root: HTMLElement, attr: string, onPick: (value: strin
     for (const b of items) b.addEventListener("click", () => select(b, true) && onPick(b.dataset.value ?? ""));
     new ResizeObserver(() => place(false)).observe(root);
     requestAnimationFrame(() => place(false));
-    return (value) =>
+    return (value, slide = false) =>
         select(
             items.find((b) => b.dataset.value === value),
-            false,
+            slide,
         );
 }

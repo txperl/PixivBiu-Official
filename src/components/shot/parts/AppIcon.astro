@@ -1,0 +1,31 @@
+---
+// One of the App's icons, `size` grid units square, with the App's stroke width at that call site.
+import { APP_ICONS, type AppIcon } from "../app-icons";
+
+interface Props {
+    name: AppIcon;
+    size: number;
+    stroke?: number;
+    fill?: boolean;
+    class?: string;
+}
+const { name, size, stroke = 1.5, fill = false, class: className } = Astro.props;
+---
+
+<svg
+    class:list={["icon", className]}
+    viewBox="0 0 24 24"
+    fill={fill ? "currentColor" : "none"}
+    stroke-width={stroke}
+    style={`--s:${size}`}
+    aria-hidden="true"
+    set:html={APP_ICONS[name]}
+/>
+
+<style>
+    .icon {
+        width: calc(var(--u) * var(--s));
+        height: calc(var(--u) * var(--s));
+        flex-shrink: 0;
+    }
+</style>

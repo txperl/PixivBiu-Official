@@ -1,0 +1,16 @@
+---
+// One of the screenshot's scenes: its pages (Page), one over the other, the first where its moment starts.
+interface Props {
+    name: string;
+}
+const { name } = Astro.props;
+---
+
+<div class="scene" data-scene={name}><slot /></div>
+
+<style>
+    .scene {
+        position: absolute;
+        inset: 0;
+    }
+</style>

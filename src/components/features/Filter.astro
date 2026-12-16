@@ -146,9 +146,9 @@ const showing = split((i) => m.filter_showing(i, L), ["count"]);
         height: 28px;
         min-width: 38px;
         padding: 0 12px;
+        border: 0;
         border-radius: 9999px;
-        border: 1px solid var(--border);
-        background: transparent;
+        background: var(--control);
         color: var(--muted-foreground);
         font-family: inherit;
         font-size: 12px;
@@ -157,16 +157,14 @@ const showing = split((i) => m.filter_showing(i, L), ["count"]);
         cursor: pointer;
         transition:
             background-color 160ms,
-            color 160ms,
-            border-color 160ms;
+            color 160ms;
     }
-    .chip:hover {
+    .chip:hover:not([aria-pressed="true"]) {
         color: var(--foreground);
     }
     .chip[aria-pressed="true"] {
-        border-color: transparent;
-        background: var(--secondary);
-        color: var(--secondary-foreground);
+        background: var(--primary);
+        color: var(--primary-foreground);
     }
     .num {
         display: inline-block;

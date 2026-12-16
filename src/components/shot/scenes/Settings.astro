@@ -1,0 +1,229 @@
+---
+// PixivBiu's settings (pages/settings): the title, the sections to jump to beside them, and Download
+// open: where files go and how they're named. A name's template is itself the button that opens its
+// editor (parts/TemplateDialog.astro); [data-custom] on the file name's row is the template edited.
+import { m } from "../../../paraglide/messages.js";
+import type { AppIcon as IconName } from "../app-icons";
+import AppIcon from "../parts/AppIcon.astro";
+import Page from "../parts/Page.astro";
+import Scene from "../parts/Scene.astro";
+import { FILE_TEMPLATE, GROUP_TEMPLATE } from "./settings";
+
+const L = { locale: Astro.locals.locale };
+// features/settings/presentation.ts SECTION_ICONS, About first and Advanced last.
+const NAV: { label: string; icon: IconName }[] = [
+    { label: m.settings_about_title({}, L), icon: "info" },
+    { label: m.settings_section_app({}, L), icon: "globe" },
+    { label: m.settings_section_pixiv({}, L), icon: "paint" },
+    { label: m.settings_section_download({}, L), icon: "download" },
+    { label: m.settings_section_image({}, L), icon: "image" },
+    { label: m.settings_section_advanced({}, L), icon: "settings" },
+];
+---
+
+<Scene name="settings">
+    <Page nav="settings">
+        <h1>{m.settings_title({}, L)}</h1>
+        <div class="columns">
+            <nav>
+                {
+                    NAV.map((n, i) => (
+                        <span class:list={["pill", { on: i === 3 }]}>
+                            <AppIcon name={n.icon} size={18} />
+                            {n.label}
+                        </span>
+                    ))
+                }
+            </nav>
+            <div class="sections">
+                <section>
+                    <h2>{m.settings_section_download({}, L)}</h2>
+                    <div class="sheet">
+                        <div class="row">
+                            <span class="name">{m.cfg_download_output_dir({}, L)}<small>{m.cfg_download_output_dir_hint({}, L)}</small></span>
+                            <span class="template"><span>./downloads</span><AppIcon name="pencil" size={14} /></span>
+                        </div>
+                        <div class="row" data-custom>
+                            <span class="name">{m.cfg_download_file_template({}, L)}<small>{m.cfg_download_file_template_hint({}, L)}</small></span>
+                            <span class="template" data-template>
+                                <span class="was">{FILE_TEMPLATE.was}</span>
+                                <span class="now">{FILE_TEMPLATE.now}</span>
+                                <AppIcon name="pencil" size={14} />
+                            </span>
+                        </div>
+                        <div class="row">
+                            <span class="name">{m.cfg_download_file_group_template({}, L)}<small>{m.cfg_download_file_group_template_hint({}, L)}</small></span>
+                            <span class="template"><span>{GROUP_TEMPLATE}</span><AppIcon name="pencil" size={14} /></span>
+                        </div>
+                        <div class="row">
+                            <span class="name">{m.cfg_download_save_metadata({}, L)}<small>{m.cfg_download_save_metadata_hint({}, L)}</small></span>
+                            <span class="switch"></span>
+                        </div>
+                        <div class="row">
+                            <span class="name">{m.cfg_download_max_concurrent({}, L)}</span>
+                            <span class="select">4<AppIcon name="menuOpen" size={14} stroke={1.8} /></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </Page>
+</Scene>
+
+<style>
+    /* PageHeader: the large title. */
+    h1 {
+        margin: 0;
+        font-size: calc(var(--u) * 48);
+        font-weight: 600;
+        line-height: 1;
+    }
+    /* PageColumns: the sections to jump to in a 176-unit column, 24 from the content. */
+    .columns {
+        display: grid;
+        grid-template-columns: calc(var(--u) * 176) minmax(0, 1fr);
+        gap: calc(var(--u) * 24);
+        margin-top: calc(var(--u) * 16);
+    }
+    nav {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 4);
+    }
+    /* Pill: one choice out of a short set. */
+    .pill {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 10);
+        height: calc(var(--u) * 36);
+        padding: 0 calc(var(--u) * 14);
+        border-radius: 999px;
+        color: var(--muted-foreground);
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+    }
+    .pill.on {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    .sections {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 32);
+    }
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 12);
+    }
+    h2 {
+        margin: 0;
+        padding: 0 calc(var(--u) * 4);
+        font-size: calc(var(--u) * 16);
+        font-weight: 600;
+    }
+    /* Sheet: the rows one under another, a quiet rule between. */
+    .sheet {
+        padding: 0 calc(var(--u) * 18);
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-low);
+    }
+    .row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: calc(var(--u) * 24);
+        min-height: calc(var(--u) * 56);
+        padding: calc(var(--u) * 12) 0;
+    }
+    .row + .row {
+        border-top: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+    }
+    /* The name, its description under it; the control level with the name. */
+    .name {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 2);
+        padding-top: calc(var(--u) * 6);
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+    }
+    .name small {
+        font-size: calc(var(--u) * 12);
+        font-weight: 400;
+        line-height: 1.625;
+        color: var(--muted-foreground);
+    }
+    .row > :not(.name) {
+        flex-shrink: 0;
+        margin-top: calc(var(--u) * 6);
+    }
+    .row > .template,
+    .row > .select {
+        margin-top: 0;
+    }
+    .select,
+    .template {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--u) * 10);
+        height: calc(var(--u) * 32);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: calc(var(--u) * 10);
+        box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        font-size: calc(var(--u) * 13);
+    }
+    .select :global(.icon) {
+        color: var(--muted-foreground);
+    }
+    /* The template as its own button: the text cut short, a pencil at the end. */
+    .template {
+        width: calc(var(--u) * 288);
+        padding: 0 calc(var(--u) * 10);
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        transition: scale 150ms var(--ease-standard);
+    }
+    .template > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .template :global(.icon) {
+        flex-shrink: 0;
+        color: var(--muted-foreground);
+    }
+    .template[data-press] {
+        scale: 0.97;
+    }
+    .row:not([data-custom]) .now,
+    .row[data-custom] .was {
+        display: none;
+    }
+    .switch {
+        position: relative;
+        width: calc(var(--u) * 32);
+        height: calc(var(--u) * 18);
+        border-radius: 999px;
+        background: var(--muted);
+    }
+    .switch::after {
+        content: "";
+        position: absolute;
+        top: calc(var(--u) * 2);
+        left: calc(var(--u) * 2);
+        width: calc(var(--u) * 14);
+        height: calc(var(--u) * 14);
+        border-radius: 50%;
+        background: var(--background);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+    }
+    .switch.on {
+        background: var(--primary);
+    }
+    .switch.on::after {
+        translate: calc(var(--u) * 14) 0;
+    }
+</style>

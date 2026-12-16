@@ -35,6 +35,9 @@ const VARS = {
     "surface-highest": "surfaceContainerHighest",
     "inverse-surface": "inverseSurface",
     "inverse-on-surface": "inverseOnSurface",
+    "inverse-primary": "inversePrimary",
+    tertiary: "tertiary",
+    destructive: "error",
 } as const;
 
 type Role = (typeof VARS)[keyof typeof VARS];

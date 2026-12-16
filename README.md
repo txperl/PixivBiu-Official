@@ -25,11 +25,11 @@ bun run check     # Biome 格式化与检查，并核对四种语言的文案是
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 版本号、Stars、发布次数、起始年份、下载链接、Docker 命令 | `src/data/project.ts`。每项只写在这里一处；结束年份在构建时取当前年份。                            |
 | 文案                                                     | `messages/{en,zh-CN,zh-TW,ja}.json`。四个文件的 key 和 `{参数}` 必须一致，`bun run check` 会检查。 |
-| 演示用的作品（标题、作者、收藏数、图片）                 | `src/data/works.ts`                                                                                |
+| 演示用的作品（标题、作者、收藏数、图片）                 | `src/data/works.ts`，图片在 `src/assets/art/`，`focus` 决定裁切位置。                              |
 | 主题色                                                   | `src/theme/seeds.ts`，与 App 的 `SEED_COLORS` 保持一致。                                           |
 | 正式域名                                                 | `astro.config.ts` 里的 `SITE`，canonical、hreflang 和 sitemap 都从这里生成。                       |
 
-截图里的侧栏和筛选项、外观设置、主题色名称等文案沿用了 App 的 key 和译文（key 与 App 同名）。修改这些文案时，请同时修改 App。
+首屏截图、外观设置、主题色名称等处的文案沿用了 App 的 key 和译文（key 与 App 同名）。修改这些文案时，请同时修改 App。
 
 ## 结构
 
@@ -49,7 +49,15 @@ src/
 - **HTML 在构建时生成，脚本只改状态。** 演示的各种状态都已经写在 HTML 里，脚本只负责切换属性、文字和顺序。所以禁用 JavaScript 时页面内容也是完整的。
 - **颜色全部来自 CSS 变量。** 切换主题只改 `<html>` 上的 `data-seed` 和 `.dark`。首屏截图也读取这些变量，所以会跟着主题色变化。
 - **主题规则与 App 一致。** 调色板用 `@material/material-color-utilities` 的 `SchemeTonalSpot` 生成，深浅模式和主题色存放在 App 使用的同名 `localStorage` 键里（`pixivbiu.theme`、`pixivbiu.seed-color`）。转场的写法也来自 App 的 `theme-transition.ts`。
-- **首屏截图**按 1280×800 的网格绘制，`--u` 表示网格中的一个单位。
+- **首屏截图**照着 App 用 HTML 重画，按 1280×800 的网格绘制，`--u` 表示网格中的一个单位；尺寸取自 App 源码，不靠目测。
+    - `Window.astro` 是 App 的外壳（侧栏、活动栏），`parts/` 每个文件对应 App 的一个组件（`Card` ← `illust-card.tsx`，`FilterPanel` ← `filter-panel.tsx`，`SelectionBar` ← `selection-action-bar.tsx`，`Viewer` ← `illust-viewer`，`TemplateDialog` ← `template-edit-dialog.tsx`，依此类推），`scenes/` 是四个场景：搜索、排行榜、作者、设置。一个场景可以有两页（`Scene` 里放两个 `Page`，离开的那页标 `away`），比如搜索从首页开始；侧栏高亮跟着 `.screen` 上的 `data-nav` 走。
+    - 每个场景进入时由一个虚拟指针演一段操作：在首页输入关键词并搜索，打开筛选面板，从排序菜单选收藏数降序、排除 AI 作品，再打开一张作品下载；排行榜切到周榜、月榜，勾选、全选、下载；从搜索的用户标签进入作者页，给一张作品选两个标签后收藏；把作者插进文件名模板，作为一层文件夹。指针点到哪里，哪里就是重点；鼠标移进截图时指针隐藏。HTML 里写的是演完后的状态，每个场景的 `reset()` 回到起点，`play()` 再演一遍。
+    - 每个场景的停留时间不同（`Shot.astro` 里的 `DWELL`），只在截图可见时轮换；悬停或页面在后台时暂停，点击或键盘操作后停止，减少动态效果时不轮换也不演动作。
+    - 控件沿用 App 的配色规则（`control-styles.ts`）：分段、Chip、输入框平时是凹下去的浅底 `--control`，选中项和偏离默认值的输入框填主色；表示「当前位置」的导航仍用 secondary。网站自己的分段控件（`styles/controls.css`）也按这条规则画。
+    - 设置场景用的模板默认值取自 App 的 `internal/config/config.go`，改 App 的默认值时请一并修改 `scenes/settings.ts`。
+    - 标签栏右侧的深浅模式按钮和外观区的深浅模式切换改的是同一个设置；它有自己的 `view-transition-name`（`theme-toggle`），和外观区的切换不会撞名。
+    - 排行榜不画 R-18 的分类。
+    - 图标来自 App 用的 Hugeicons（免费版，MIT），`app-icons.ts` 是从 App 的 `node_modules/@hugeicons/core-free-icons` 生成的；要加图标，照同样的格式添加 SVG 内容即可。
 - **颜色墙的悬停**是根据指针坐标计算的，不依赖 `:hover`，因为淡入淡出的过程中覆盖层会接管指针。修改前请先读 `Colors.astro` 中的注释。
 
 所有插画都是生成的风景图，不包含任何真实的 Pixiv 作品。

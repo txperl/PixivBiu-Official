@@ -1,0 +1,210 @@
+---
+// The heart's popovers (features/illusts/components/bookmark-popover.tsx): over the heart, the
+// chooser, Tags then the two visibilities; beside Tags, the tag editor (bookmark-editor.tsx): the
+// visibility and the count of tags against the limit, the field, the tags to pick from (the account's
+// own first, then the work's; picked ones lead, filled), and Bookmark. Both are closed in the HTML;
+// Shot.astro opens them by the heart ([data-open]), picks tags (.on, the count in [data-n]) and saves.
+import { m } from "../../../paraglide/messages.js";
+import AppIcon from "./AppIcon.astro";
+
+interface Props {
+    tags: string[];
+}
+const { tags } = Astro.props;
+const L = { locale: Astro.locals.locale };
+const MAX_TAGS = 10;
+---
+
+<div class="pop chooser" data-chooser>
+    <span class="item" data-tags><AppIcon name="tag" size={13} stroke={1.8} />{m.bookmark_edit_tags({}, L)}</span>
+    <i class="sep"></i>
+    <span class="item"><AppIcon name="magnet" size={13} stroke={1.8} />{m.search_bookmark_private({}, L)}</span>
+    <span class="item"><AppIcon name="heart" size={13} stroke={1.8} />{m.search_bookmark_public({}, L)}</span>
+</div>
+<div class="pop editor" data-editor>
+    <div class="top">
+        <span class="seg"><span class="on">{m.bookmark_public({}, L)}</span><span>{m.bookmark_private({}, L)}</span></span>
+        <span class="n"><span data-n>0</span> / {MAX_TAGS}</span>
+    </div>
+    <span class="field">{m.bookmark_tag_input_placeholder({}, L)}</span>
+    <div class="tags">
+        {
+            tags.map((t) => (
+                <span class="chip" data-tag={t} lang="ja">
+                    <AppIcon name="tag" size={13} stroke={1.8} />
+                    {t}
+                </span>
+            ))
+        }
+    </div>
+    <div class="foot"><span class="save" data-save>{m.illust_action_bookmark({}, L)}</span></div>
+</div>
+
+<style>
+    /* Popover: the popover surface, a faint ring and a soft shadow; it fades and grows in from its side. */
+    .pop {
+        position: absolute;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface-mid);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
+            0 4px 6px -1px rgb(0 0 0 / 0.1),
+            0 2px 4px -2px rgb(0 0 0 / 0.1);
+        font-size: calc(var(--u) * 12);
+        opacity: 0;
+        visibility: hidden;
+        scale: 0.95;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard),
+            translate 100ms var(--ease-standard),
+            visibility 0s 100ms;
+    }
+    .pop[data-open] {
+        opacity: 1;
+        visibility: visible;
+        scale: 1;
+        translate: 0 0;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard),
+            translate 100ms var(--ease-standard);
+    }
+
+    /* The chooser: above the heart, its right edge on the heart's. */
+    .chooser {
+        gap: calc(var(--u) * 2);
+        padding: calc(var(--u) * 4);
+        border-radius: calc(var(--u) * 10);
+        transform-origin: bottom right;
+        translate: 0 calc(var(--u) * 8);
+    }
+    .item {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 6);
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 8);
+        border-radius: calc(var(--u) * 6);
+        color: var(--muted-foreground);
+        transition:
+            background-color 150ms var(--ease-standard),
+            color 150ms var(--ease-standard);
+    }
+    .item[data-hover] {
+        background: color-mix(in srgb, var(--foreground) 5%, transparent);
+        color: var(--foreground);
+    }
+    .sep {
+        height: 1px;
+        margin: calc(var(--u) * 2) calc(var(--u) * 8);
+        background: var(--hairline);
+    }
+
+    /* The editor: right of Tags, their bottoms level. */
+    .editor {
+        gap: calc(var(--u) * 10);
+        width: calc(var(--u) * 352);
+        padding: calc(var(--u) * 12);
+        border-radius: calc(var(--u) * 12);
+        transform-origin: bottom left;
+        translate: calc(var(--u) * -8) 0;
+    }
+    .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    /* Segmented, size sm: a recessed track, the choice on a primary pill. */
+    .seg {
+        display: flex;
+        padding: calc(var(--u) * 3);
+        border-radius: 999px;
+        background: var(--control);
+    }
+    .seg span {
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: 999px;
+        color: var(--muted-foreground);
+        line-height: calc(var(--u) * 28);
+    }
+    .seg .on {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+    }
+    .n {
+        padding-right: calc(var(--u) * 4);
+        color: var(--outline);
+        font-variant-numeric: tabular-nums;
+    }
+    [data-n] {
+        display: inline-block;
+    }
+    /* BookmarkTagField: 32 tall, on the page's surface. */
+    .field {
+        height: calc(var(--u) * 32);
+        padding: 0 calc(var(--u) * 10);
+        border-radius: calc(var(--u) * 8);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 15%, transparent);
+        background: var(--background);
+        color: var(--muted-foreground);
+        font-size: calc(var(--u) * 13);
+        line-height: calc(var(--u) * 32);
+    }
+    /* Chip, size sm: recessed, or filled with the primary colour and led by the tag mark once picked. */
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(var(--u) * 6);
+    }
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 6);
+        height: calc(var(--u) * 26);
+        padding: 0 calc(var(--u) * 10);
+        border-radius: 999px;
+        background: var(--control);
+        color: var(--muted-foreground);
+        transition:
+            background-color 150ms var(--ease-standard),
+            color 150ms var(--ease-standard),
+            scale 150ms var(--ease-standard);
+    }
+    .chip :global(.icon) {
+        display: none;
+    }
+    .chip.on {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+    }
+    .chip.on :global(.icon) {
+        display: block;
+    }
+    .chip[data-press],
+    .save[data-press] {
+        scale: 0.96;
+    }
+    .foot {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: calc(var(--u) * 10);
+        border-top: 1px solid var(--hairline);
+    }
+    /* PillButton, filled. */
+    .save {
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        font-weight: 500;
+        line-height: calc(var(--u) * 28);
+        transition: scale 150ms var(--ease-standard);
+    }
+</style>

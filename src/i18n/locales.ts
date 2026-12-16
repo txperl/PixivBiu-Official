@@ -15,6 +15,10 @@ export const localeUrl = (code: Locale): string => {
     return path ? `/${path}/` : "/";
 };
 
+// Where a language switch lands the element it was made from: its id and distance from the top of the
+// screen, kept for the next page (scripts/locale-links.ts writes it, Base.astro reads it).
+export const KEEP_KEY = "pixivbiu.site.keep";
+
 // The page's locale, read back from <html lang> by the browser scripts.
 export const pageLocale = (): Locale => {
     const lang = document.documentElement.lang;

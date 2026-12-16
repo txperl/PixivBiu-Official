@@ -1,0 +1,305 @@
+---
+// PixivBiu's filter panel (features/activity-bar/panels/filter-panel.tsx) for an artwork search: the
+// API's own options (search-special-filters.tsx), then the page filters (general-filters-section.tsx).
+// Each section's Reset holds its place, shown only while the section has something to reset. Controls
+// follow the App's one rule (--control): recessed at rest, the choice made filled with the primary
+// colour, and a field filled while it is set. The screenshot sets the choices it shows being made: the
+// sort ([data-sort], newest first until the panel is [data-sorted]), chosen from its menu
+// ([data-menu], shown while [data-open]), and AI works ([data-filter="ai"] .on); [data-scrolled]
+// scrolls the panel down to the page filters. The panel shows while the screen is [data-panel].
+import { m } from "../../../paraglide/messages.js";
+import AppIcon from "./AppIcon.astro";
+
+const L = { locale: Astro.locals.locale };
+const SELECTS = [
+    { label: m.search_filter_match({}, L), value: m.search_target_partial_match_for_tags({}, L) },
+    { label: m.search_filter_sort({}, L), value: m.search_sort_bookmarks_desc({}, L), sort: true },
+    { label: m.search_filter_time_window({}, L), value: m.search_duration_any({}, L) },
+];
+// The sort's menu (SEARCH_ILLUST_SORTS), ticking the current one.
+const SORTS = [
+    { key: "date_desc", label: m.search_sort_date_desc({}, L) },
+    { key: "date_asc", label: m.search_sort_date_asc({}, L) },
+    { key: "popular_desc", label: m.search_sort_popular_desc({}, L) },
+    { key: "bookmarks_desc", label: m.search_sort_bookmarks_desc({}, L) },
+    { key: "views_desc", label: m.search_sort_views_desc({}, L) },
+];
+const DATES = [m.search_filter_start_date({}, L), m.search_filter_end_date({}, L)];
+---
+
+<aside class="panel" data-sorted data-scrolled>
+    <div class="scroll">
+    <section>
+        <div class="head">
+            <h2>{m.filter_section_special({}, L)}</h2>
+            <span class="reset" data-reset>{m.filter_panel_reset({}, L)}</span>
+        </div>
+        {
+            SELECTS.map((s) => (
+                <div class="row">
+                    <span class="label">{s.label}</span>
+                    <span class:list={["field", { sort: s.sort }]}>
+                        {s.sort ? (
+                            <span data-sort data-latest={m.search_sort_date_desc({}, L)} data-bookmarks={s.value}>
+                                {s.value}
+                            </span>
+                        ) : (
+                            <span>{s.value}</span>
+                        )}
+                        <AppIcon name="menuOpen" size={16} />
+                    </span>
+                    {s.sort && (
+                        <span class="menu" data-menu>
+                            {SORTS.map((o) => (
+                                <span class="item" data-v={o.key}>
+                                    {o.label}
+                                    <AppIcon name="check" size={14} stroke={2} class="tick" />
+                                </span>
+                            ))}
+                        </span>
+                    )}
+                </div>
+            ))
+        }
+        {
+            DATES.map((d) => (
+                <div class="row">
+                    <span class="label">{d}</span>
+                    <span class="field quiet">{m.search_filter_date_any({}, L)}</span>
+                </div>
+            ))
+        }
+        <div class="row">
+            <span class="label">{m.search_filter_ai({}, L)}</span>
+            <span class="seg"><span class="on">{m.search_ai_include({}, L)}</span><span>{m.search_ai_exclude({}, L)}</span></span>
+        </div>
+    </section>
+    <section>
+        <div class="head">
+            <h2>{m.filter_section_general({}, L)}</h2>
+            <span class="reset on">{m.filter_panel_reset({}, L)}</span>
+        </div>
+        <div class="row">
+            <span class="label">{m.filter_x_restrict_label({}, L)}</span>
+            <span class="chips"><span class="on">{m.common_rating_safe({}, L)}</span><span>R-18</span><span>R-18G</span></span>
+        </div>
+        <div class="row">
+            <span class="label">{m.filter_ai_label({}, L)}</span>
+            <span class="seg" data-filter="ai">
+                <span data-v="any">{m.common_unlimited({}, L)}</span><span class="on" data-v="exclude">{m.filter_ai_exclude({}, L)}</span><span>{m.filter_ai_only({}, L)}</span>
+            </span>
+        </div>
+        <div class="row">
+            <span class="label">{m.filter_illust_type_label({}, L)}</span>
+            <span class="chips"><span>{m.common_illust({}, L)}</span><span>{m.common_manga({}, L)}</span><span>{m.common_ugoira({}, L)}</span></span>
+        </div>
+    </section>
+    </div>
+</aside>
+
+<style>
+    /* 20% of the window less the activity bar. */
+    .panel {
+        width: calc(var(--u) * 248);
+        flex-shrink: 0;
+        padding: calc(var(--u) * 12) calc(var(--u) * 16) 0;
+        background: var(--surface-mid);
+        border-left: 1px solid var(--hairline);
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 16);
+        overflow: hidden;
+        /* ScrollArea's fade: more to scroll below. */
+        mask-image: linear-gradient(to bottom, #000 calc(100% - var(--u) * 48), transparent);
+    }
+    :global(.screen:not([data-panel])) .panel {
+        display: none;
+    }
+    .scroll {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 24);
+        transition: translate 700ms var(--ease-emphasized);
+    }
+    .panel[data-scrolled] .scroll {
+        translate: 0 calc(var(--u) * -160);
+    }
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 24);
+    }
+    .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: calc(var(--u) * 28);
+        /* The head sits 20 above its first row; the rows keep 24 between them. */
+        margin-bottom: calc(var(--u) * -4);
+    }
+    h2 {
+        margin: 0;
+        font-size: calc(var(--u) * 14.5);
+        font-weight: 500;
+    }
+    .reset {
+        color: var(--primary);
+        opacity: 0;
+        transition: opacity 150ms var(--ease-standard);
+    }
+    .reset.on,
+    .panel[data-sorted] .reset[data-reset] {
+        opacity: 1;
+    }
+    .row {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 7);
+    }
+    .label {
+        color: var(--muted-foreground);
+    }
+    .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: calc(var(--u) * 34);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: calc(var(--u) * 10);
+        background: var(--control);
+        overflow: hidden;
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard),
+            scale 150ms var(--ease-standard);
+    }
+    .field :global(.icon) {
+        color: var(--muted-foreground);
+        transition: color 200ms var(--ease-standard);
+    }
+    .panel[data-sorted] .field.sort {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+    }
+    .panel[data-sorted] .field.sort :global(.icon) {
+        color: var(--primary-foreground);
+    }
+    .field.quiet {
+        color: var(--muted-foreground);
+    }
+    [data-sort] {
+        display: inline-block;
+    }
+    /* Segmented, size sm, fill: a recessed track, the choice on a primary pill. */
+    .seg {
+        display: flex;
+        padding: calc(var(--u) * 3);
+        border-radius: 999px;
+        background: var(--control);
+    }
+    .seg span {
+        flex: 1 1 auto;
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: 999px;
+        color: var(--muted-foreground);
+        line-height: calc(var(--u) * 28);
+        text-align: center;
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard);
+    }
+    /* Chip: a recessed pill; the chips of a row share its width, as a fill Segmented's choices do. */
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(var(--u) * 8);
+    }
+    .chips span {
+        flex: 1 1 auto;
+        display: grid;
+        place-items: center;
+        min-width: calc(var(--u) * 56);
+        height: calc(var(--u) * 34);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: 999px;
+        background: var(--control);
+        color: var(--muted-foreground);
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard),
+            scale 150ms var(--ease-standard);
+    }
+    /* The Select's menu (components/ui/menu-styles.ts): under its field and as wide, the item under
+       the pointer filled with the primary colour, the current one ticked. */
+    .menu {
+        position: absolute;
+        top: calc(100% + var(--u) * 4);
+        left: 0;
+        right: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--u) * 4);
+        border-radius: calc(var(--u) * 12);
+        background: var(--surface-mid);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+            0 calc(var(--u) * 8) calc(var(--u) * 24) rgb(0 0 0 / 0.12);
+        opacity: 0;
+        visibility: hidden;
+        scale: 0.95;
+        transform-origin: top;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard),
+            visibility 0s 100ms;
+    }
+    :global(.dark) .menu {
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+            0 calc(var(--u) * 8) calc(var(--u) * 24) rgb(0 0 0 / 0.4);
+    }
+    .menu[data-open] {
+        opacity: 1;
+        visibility: visible;
+        scale: 1;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard);
+    }
+    .item {
+        position: relative;
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 32) 0 calc(var(--u) * 8);
+        border-radius: calc(var(--u) * 8);
+        line-height: calc(var(--u) * 28);
+    }
+    .item[data-hover] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+    .item :global(.tick) {
+        position: absolute;
+        top: calc(var(--u) * 7);
+        right: calc(var(--u) * 9);
+        visibility: hidden;
+    }
+    .panel:not([data-sorted]) .item[data-v="date_desc"] :global(.tick),
+    .panel[data-sorted] .item[data-v="bookmarks_desc"] :global(.tick) {
+        visibility: visible;
+    }
+
+    .seg span[data-press],
+    .chips span[data-press],
+    .field[data-press] {
+        scale: 0.96;
+    }
+    .seg .on,
+    .chips .on {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+    }
+</style>

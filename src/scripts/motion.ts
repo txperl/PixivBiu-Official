@@ -58,6 +58,16 @@ export function swap(el: HTMLElement, key: string, apply: () => void): void {
     }, 150);
 }
 export const swapText = (el: HTMLElement, text: string) => swap(el, text, () => (el.textContent = text));
+// Sets text at once, as a demo's reset does; the next swap to other text then runs.
+export function setText(el: HTMLElement, text: string): void {
+    const s = swapping.get(el);
+    if (s) {
+        clearTimeout(s.timer);
+        s.key = text;
+    }
+    el.classList.remove("is-exit", "is-enter-start");
+    el.textContent = text;
+}
 
 // Number pop-in (transitions.dev): only the digits that changed rise in, one after another.
 export function popNumber(el: HTMLElement, value: number | string): void {
@@ -95,5 +105,14 @@ export function mountReveal(): void {
         },
         { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
     );
-    for (const el of $$("[data-reveal]")) io.observe(el);
+    const root = document.documentElement;
+    for (const el of $$("[data-reveal]")) {
+        // A page opened in place by a language switch has what is on screen there already.
+        if (root.dataset.landing !== undefined) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < innerHeight) el.classList.add("revealed");
+        }
+        io.observe(el);
+    }
+    delete root.dataset.landing;
 }

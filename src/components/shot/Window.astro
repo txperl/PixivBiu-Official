@@ -1,0 +1,278 @@
+---
+// PixivBiu's window on the 1280×800 grid (--u, set by Shot.astro), as the macOS desktop app draws it
+// (app/layouts): the sidebar, the page, and the activity bar. The sidebar stays while the scenes
+// (the slot) change under it, as pages do in the App. The screen's [data-nav] is the current item, and
+// [data-panel] the filter panel open.
+import { m } from "../../paraglide/messages.js";
+import type { AppIcon as IconName } from "./app-icons";
+import AppIcon from "./parts/AppIcon.astro";
+import Avatar from "./parts/Avatar.astro";
+
+const L = { locale: Astro.locals.locale };
+// The signed-in account, at the sidebar's foot (features/auth/components/account-button.tsx).
+const ME = { id: 11207336, name: "txperl", account: "txperl" };
+// The sidebar (app/layouts/root-sidebar/nav.tsx). `nav` names the item for [data-nav].
+const GROUPS: { label: string; items: { label: string; icon: IconName; nav?: string; badge?: boolean }[] }[] = [
+    {
+        label: m.nav_group_browse({}, L),
+        items: [
+            { label: m.nav_home({}, L), icon: "home", nav: "home" },
+            { label: m.nav_search({}, L), icon: "search", nav: "search" },
+            { label: m.nav_ranking({}, L), icon: "rank", nav: "ranking" },
+        ],
+    },
+    {
+        label: m.nav_group_personal({}, L),
+        items: [
+            { label: m.nav_bookmarks({}, L), icon: "heart" },
+            { label: m.nav_following({}, L), icon: "follow" },
+            { label: m.nav_works({}, L), icon: "image" },
+        ],
+    },
+    {
+        label: m.nav_group_app({}, L),
+        items: [
+            { label: m.nav_downloads({}, L), icon: "download", badge: true },
+            { label: m.nav_settings({}, L), icon: "settings", nav: "settings" },
+        ],
+    },
+];
+---
+
+<div class="mock" aria-hidden="true">
+    <aside class="side">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="wordmark">PixivBiu</span>
+        <nav>
+            {
+                GROUPS.map((g) => (
+                    <div class="group">
+                        <span class="group-label">{g.label}</span>
+                        {g.items.map((it) => (
+                            <span class="item" data-nav={it.nav}>
+                                <AppIcon name={it.icon} size={18} />
+                                <span class="label">{it.label}</span>
+                                {it.badge && <span class="badge" data-badge />}
+                            </span>
+                        ))}
+                    </div>
+                ))
+            }
+        </nav>
+        <span class="account">
+            <Avatar id={ME.id} name={ME.name} size={32} />
+            <span class="who">
+                <span>{ME.name}</span>
+                <small>@{ME.account}</small>
+            </span>
+        </span>
+    </aside>
+    <div class="main"><slot /></div>
+    <aside class="activity">
+        <span class="act" data-act><AppIcon name="filter" size={18} stroke={1.6} /></span>
+    </aside>
+    <slot name="overlay" />
+</div>
+
+<style>
+    .mock {
+        display: flex;
+        background: var(--background);
+        color: var(--foreground);
+        font-size: calc(var(--u) * 14);
+        line-height: 1.5;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    /* ---------- Sidebar (14% of the window, less the activity bar) ---------- */
+    .side {
+        position: relative;
+        width: calc(var(--u) * 174);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--u) * 44) calc(var(--u) * 12) calc(var(--u) * 12);
+        background: var(--surface-mid);
+        border-right: 1px solid var(--hairline);
+    }
+    /* The macOS window buttons, drawn quietly: the App sits them at (18, 16). */
+    .lights {
+        position: absolute;
+        top: calc(var(--u) * 16);
+        left: calc(var(--u) * 18);
+        display: flex;
+        gap: calc(var(--u) * 8);
+    }
+    .lights i {
+        width: calc(var(--u) * 12);
+        height: calc(var(--u) * 12);
+        border-radius: 50%;
+        background: var(--hairline-strong);
+    }
+    .wordmark {
+        padding: calc(var(--u) * 8) calc(var(--u) * 12) 0;
+        font-family: var(--font-brand);
+        font-size: calc(var(--u) * 21);
+        font-weight: 600;
+        letter-spacing: -0.0125em;
+        line-height: 1;
+    }
+    nav {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 23);
+        margin-top: calc(var(--u) * 28);
+    }
+    .group {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 4);
+    }
+    .group-label {
+        margin-bottom: calc(var(--u) * 6);
+        padding-left: calc(var(--u) * 16);
+        font-size: calc(var(--u) * 11);
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: var(--outline);
+    }
+    .item {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 10);
+        height: calc(var(--u) * 38);
+        padding: 0 calc(var(--u) * 14);
+        border-radius: calc(var(--u) * 14);
+        color: var(--muted-foreground);
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard);
+    }
+    .label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    :global(.screen[data-nav="home"]) .item[data-nav="home"],
+    :global(.screen[data-nav="search"]) .item[data-nav="search"],
+    :global(.screen[data-nav="ranking"]) .item[data-nav="ranking"],
+    :global(.screen[data-nav="settings"]) .item[data-nav="settings"] {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        font-weight: 500;
+    }
+    /* Downloads' count of active jobs: Badge variant="destructive". Shot.astro writes the number. */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 20);
+        padding: 0 calc(var(--u) * 8);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--destructive) 10%, transparent);
+        color: var(--destructive);
+        font-size: calc(var(--u) * 12);
+        font-weight: 500;
+        opacity: 0;
+        scale: 0.6;
+        transition:
+            opacity 200ms var(--ease-standard),
+            scale 400ms var(--ease-spring);
+    }
+    :global(.dark) .badge {
+        background: color-mix(in srgb, var(--destructive) 20%, transparent);
+    }
+    /* Only there while it has a count, as in the App; it springs in. */
+    .badge:empty {
+        display: none;
+    }
+    .badge:not(:empty) {
+        opacity: 1;
+        scale: 1;
+        @starting-style {
+            opacity: 0;
+            scale: 0.6;
+        }
+    }
+    /* The account: a row in the items' shape, 8 around its avatar, the name over the @handle. */
+    .account {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 10);
+        height: calc(var(--u) * 48);
+        margin-top: auto;
+        padding: 0 calc(var(--u) * 8);
+    }
+    .account :global(.avatar) {
+        box-shadow: none;
+    }
+    .who {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: calc(var(--u) * 20);
+    }
+    .who small {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 11);
+        line-height: calc(var(--u) * 16);
+        color: var(--muted-foreground);
+    }
+
+    /* ---------- Page ---------- */
+    .main {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    /* ---------- Activity bar ---------- */
+    .activity {
+        width: calc(var(--u) * 40);
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        padding-top: calc(var(--u) * 12);
+        background: var(--surface-mid);
+        border-left: 1px solid var(--hairline);
+    }
+    .act {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 28);
+        height: calc(var(--u) * 28);
+        border-radius: calc(var(--u) * 10);
+        color: var(--muted-foreground);
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard),
+            scale 150ms var(--ease-standard);
+    }
+    .act[data-press] {
+        scale: 0.9;
+    }
+    /* The filter panel open, its dot saying page filters are set. */
+    :global(.screen[data-panel]) .act {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    .act::after {
+        opacity: 0;
+        transition: opacity 200ms var(--ease-standard);
+        content: "";
+        position: absolute;
+        top: calc(var(--u) * -2);
+        right: calc(var(--u) * -2);
+        width: calc(var(--u) * 8);
+        height: calc(var(--u) * 8);
+        border-radius: 50%;
+        background: var(--destructive);
+        box-shadow: 0 0 0 calc(var(--u) * 2) var(--surface-mid);
+    }
+    :global(.screen[data-panel]) .act::after {
+        opacity: 1;
+    }
+</style>

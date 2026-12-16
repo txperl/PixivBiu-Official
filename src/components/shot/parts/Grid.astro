@@ -1,0 +1,25 @@
+---
+// PixivBiu's artwork grid (features/search/components/illust-grid-layout.ts): as many columns of at
+// least 200 units as fit, 12 apart.
+import type { Work } from "../../../data/works";
+import Card from "./Card.astro";
+
+interface Props {
+    works: Work[];
+    select?: boolean;
+    selected?: number[];
+}
+const { works, select = false, selected = [] } = Astro.props;
+---
+
+<div class="grid" data-select={select || undefined}>
+    {works.map((w) => <Card work={w} selected={selected.includes(w.id)} />)}
+</div>
+
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 200), 1fr));
+        gap: calc(var(--u) * 12);
+    }
+</style>

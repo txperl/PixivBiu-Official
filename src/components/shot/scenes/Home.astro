@@ -1,0 +1,330 @@
+---
+// PixivBiu's home (pages/home), where the search scene starts: search, the greeting, recent downloads
+// beside the followed authors' new works, and the feed. Its search box is empty, as the scene starts:
+// the keyword (the results page's) is typed into it.
+import { byId, WORKS, type Work } from "../../../data/works";
+import { m } from "../../../paraglide/messages.js";
+import { ago, formatBytes } from "../app";
+import AppIcon from "../parts/AppIcon.astro";
+import Art from "../parts/Art.astro";
+import Avatar from "../parts/Avatar.astro";
+import Filtered from "../parts/Filtered.astro";
+import Grid from "../parts/Grid.astro";
+import Page from "../parts/Page.astro";
+import SearchBar from "../parts/SearchBar.astro";
+import Tabs from "../parts/Tabs.astro";
+
+const { locale } = Astro.locals;
+const L = { locale };
+const [w1, w2, w3, w4, w5, w6] = WORKS as [Work, Work, Work, Work, Work, Work];
+
+const TYPE = { illust: m.downloads_type_illust({}, L), manga: m.downloads_type_manga({}, L) };
+// Recent downloads (features/downloads/components/downloads-list.tsx, compact), newest first.
+const JOBS = [
+    { work: w6, type: TYPE.illust, size: 10.9e6, minutes: 1 },
+    { work: w2, type: TYPE.illust, size: 7.4e6, minutes: 2 },
+    { work: w1, type: TYPE.illust, size: 8.6e6, minutes: 9 },
+    { work: w3, type: TYPE.manga, size: 5.2e6, minutes: 26 },
+    { work: w5, type: TYPE.illust, size: 2.5e6, minutes: 64 },
+    { work: w4, type: TYPE.illust, size: 6.1e6, minutes: 180 },
+];
+const DONE = 24;
+// The feed's first page.
+const FEED = [w4, w2, w5, w6, ...[124517980, 124519532, 124514873, 124516254].map(byId)];
+const facts = (j: (typeof JOBS)[number]) =>
+    [
+        j.type,
+        j.work.pages > 1 && m.downloads_task_count({ count: j.work.pages }, L),
+        j.size && formatBytes(j.size),
+        ago(j.minutes, locale),
+    ]
+        .filter(Boolean)
+        .join(" · ");
+
+// Followed authors (features/users/components/followed-authors.tsx): the following feed's first page,
+// grouped by author, newest first.
+const AUTHORS = [
+    { work: w4, works: [w4], minutes: 12 },
+    { work: w1, works: [w1, byId(124519532), byId(124516254), byId(124513442)], minutes: 40 },
+    { work: w3, works: [w3], minutes: 120 },
+    { work: w2, works: [w2], minutes: 300 },
+    { work: w5, works: [w5], minutes: 480 },
+];
+---
+
+<Page nav="home" gap={24} away>
+    <SearchBar>
+        <span class="mode"><AppIcon name="sun" size={20} stroke={1.8} class="sun" /><AppIcon name="moon" size={20} stroke={1.8} class="moon" /></span>
+    </SearchBar>
+    <h1>{m.home_greeting({ greeting: m.home_greeting_evening({}, L) }, L)}</h1>
+    <div class="sheets">
+        <div class="sheet">
+            <div class="head">
+                <span class="badge"><AppIcon name="download" size={16} /></span>
+                <b>{m.downloads_title({}, L)}</b>
+                <span class="meta">{m.downloads_recent_done_count({ active: 0, done: DONE }, L)}</span>
+                <span class="ghost">{m.common_view_all({}, L)}</span>
+            </div>
+            <ul class="body">
+                {
+                    JOBS.map((j) => (
+                        <li class="job">
+                            <Art work={j.work} class="thumb" />
+                            <span class="job-text">
+                                <b lang="ja">{j.work.title}</b>
+                                <small>{facts(j)}</small>
+                            </span>
+                            <span class="chev"><AppIcon name="chevronDown" size={16} /></span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+        <div class="sheet">
+            <div class="head">
+                <span class="badge"><AppIcon name="follow" size={16} /></span>
+                <b>{m.user_followed_authors_title({}, L)}</b>
+                <span class="ghost">{m.common_view({}, L)}</span>
+            </div>
+            <ul class="body">
+                {
+                    AUTHORS.map((a) => (
+                        <li class="author">
+                            <Avatar id={a.work.artist.id} name={a.work.artist.name} size={32} />
+                            <span class="who">
+                                <b lang="ja">{a.work.artist.name}</b>
+                                <small>@{a.work.artist.account}</small>
+                            </span>
+                            <span class="thumbs">
+                                {[0, 1, 2].map((i) => {
+                                    const w = a.works[i];
+                                    return w ? <Art work={w} class="mini" /> : <i class="mini empty" />;
+                                })}
+                            </span>
+                            <span class="when">
+                                <span class="plus">+{a.works.length}</span>
+                                <small>{ago(a.minutes, locale)}</small>
+                            </span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="feed">
+        <Tabs items={[m.home_tab_for_you({}, L), m.home_tab_week({}, L), m.home_tab_follow({}, L)]}>
+            <Filtered count={27} />
+            <span class="refresh"><AppIcon name="refresh" size={16} /></span>
+        </Tabs>
+        <Grid works={FEED} />
+    </div>
+</Page>
+
+<style>
+    /* ColorModeToggle: a 36-unit round button, pressed (and the moon) in dark mode. */
+    .mode {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 36);
+        height: calc(var(--u) * 36);
+        margin-top: calc(var(--u) * 4);
+        border-radius: 50%;
+        color: var(--muted-foreground);
+    }
+    .mode :global(.icon) {
+        grid-area: 1 / 1;
+    }
+    .mode :global(.moon),
+    :global(.dark) .mode :global(.sun) {
+        visibility: hidden;
+    }
+    :global(.dark) .mode {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+    :global(.dark) .mode :global(.moon) {
+        visibility: visible;
+    }
+    h1 {
+        margin: 0;
+        font-size: calc(var(--u) * 30);
+        font-weight: 400;
+        line-height: 1.25;
+    }
+
+    /* ---------- Sheets (components/sheet.tsx) ---------- */
+    .sheets {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        align-items: start;
+        gap: calc(var(--u) * 16);
+    }
+    .sheet {
+        min-width: 0;
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-low);
+        overflow: hidden;
+    }
+    .head {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+        padding: calc(var(--u) * 12) calc(var(--u) * 18);
+        border-bottom: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+    }
+    .badge {
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 32);
+        height: calc(var(--u) * 32);
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+    .head b {
+        font-size: calc(var(--u) * 16);
+        font-weight: 500;
+    }
+    .meta {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        color: var(--muted-foreground);
+    }
+    .ghost {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 10);
+        border-radius: calc(var(--u) * 8);
+        font-size: calc(var(--u) * 12.8);
+        font-weight: 500;
+    }
+    .body {
+        height: calc(var(--u) * 300);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow: hidden;
+    }
+    .body > li + li {
+        border-top: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+    }
+    small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--muted-foreground);
+    }
+
+    /* Recent downloads */
+    .job {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+        padding: calc(var(--u) * 12) calc(var(--u) * 18);
+    }
+    .job :global(.thumb) {
+        width: calc(var(--u) * 40);
+        height: calc(var(--u) * 40);
+        border-radius: calc(var(--u) * 10);
+    }
+    .job-text {
+        flex: 1;
+        min-width: 0;
+    }
+    .job-text b {
+        display: block;
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+        line-height: calc(var(--u) * 20);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .job-text small {
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 16);
+    }
+    .chev {
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 32);
+        height: calc(var(--u) * 32);
+        color: var(--muted-foreground);
+    }
+    .chev :global(.icon) {
+        rotate: -90deg;
+    }
+
+    /* Followed authors */
+    .author {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+        padding: calc(var(--u) * 10) calc(var(--u) * 18);
+    }
+    .who {
+        flex: 1;
+        min-width: 0;
+    }
+    .who b {
+        display: block;
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+        line-height: calc(var(--u) * 20);
+    }
+    .who small {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 11);
+        line-height: calc(var(--u) * 16);
+    }
+    .thumbs {
+        display: flex;
+        gap: calc(var(--u) * 3);
+    }
+    .thumbs :global(.mini) {
+        width: calc(var(--u) * 22);
+        height: calc(var(--u) * 22);
+        border-radius: calc(var(--u) * 8);
+    }
+    .empty {
+        background: color-mix(in srgb, var(--muted) 60%, transparent);
+    }
+    .when {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: calc(var(--u) * 4);
+    }
+    .plus {
+        display: inline-flex;
+        align-items: center;
+        height: calc(var(--u) * 20);
+        padding: 0 calc(var(--u) * 8);
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        font-weight: 500;
+    }
+    .when small {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 10);
+        line-height: 1.2;
+    }
+
+    /* ---------- Feed ---------- */
+    .feed {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 16);
+    }
+    .refresh {
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 28);
+        height: calc(var(--u) * 28);
+    }
+</style>

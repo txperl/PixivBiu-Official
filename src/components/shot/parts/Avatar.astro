@@ -1,0 +1,34 @@
+---
+// PixivBiu's Avatar (components/avatar.tsx): the initial on a gradient of the user's hue.
+import { hueFromId } from "../app";
+
+interface Props {
+    id: number;
+    name: string;
+    size: number;
+}
+const { id, name, size } = Astro.props;
+---
+
+<span class="avatar" style={`--h:${hueFromId(id)};--s:${size}`} lang="ja">{name[0]}</span>
+
+<style>
+    .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: calc(var(--u) * var(--s));
+        height: calc(var(--u) * var(--s));
+        border-radius: 50%;
+        background: linear-gradient(135deg, oklch(0.88 0.06 var(--h)), oklch(0.76 0.1 var(--h)));
+        box-shadow: 0 0 0 calc(var(--u) * 2) color-mix(in oklab, var(--background) 80%, transparent);
+        color: #fff;
+        font-size: calc(var(--u) * var(--s) * 0.42);
+        font-weight: 500;
+        line-height: 1;
+    }
+    :global(.dark) .avatar {
+        background: linear-gradient(135deg, oklch(0.6 0.08 var(--h)), oklch(0.5 0.1 var(--h)));
+    }
+</style>

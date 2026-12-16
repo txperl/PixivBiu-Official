@@ -1,0 +1,31 @@
+---
+// PixivBiu's FollowButton (features/users/components/follow-button.tsx): PillButton sm, outlined to
+// follow, filled once following.
+import { m } from "../../../paraglide/messages.js";
+
+interface Props {
+    followed?: boolean;
+}
+const { followed = false } = Astro.props;
+const L = { locale: Astro.locals.locale };
+---
+
+<span class:list={["follow", { on: followed }]}>{followed ? m.user_follow_followed({}, L) : m.user_follow_action({}, L)}</span>
+
+<style>
+    .follow {
+        flex-shrink: 0;
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 12);
+        border-radius: 999px;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 28);
+    }
+    .follow.on {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        box-shadow: none;
+        font-weight: 500;
+    }
+</style>

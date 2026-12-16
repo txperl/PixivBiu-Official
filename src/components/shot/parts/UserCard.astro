@@ -1,0 +1,83 @@
+---
+// PixivBiu's UserCard (features/search/components/user-card.tsx), a user search's result: the avatar
+// and name (a link, underlined under the pointer: [data-hover] on .name), the follow button, and three
+// slots for their latest works (one cut of each picture), a muted tile where there is none.
+import { ALL_WORKS, type Artist } from "../../../data/works";
+import Art from "./Art.astro";
+import Avatar from "./Avatar.astro";
+import FollowButton from "./FollowButton.astro";
+
+interface Props {
+    user: Artist;
+    followed?: boolean;
+}
+const { user, followed = false } = Astro.props;
+const SLOTS = 3;
+const works = ALL_WORKS.filter((w) => w.artist.id === user.id)
+    .sort((a, b) => a.age - b.age)
+    .filter((w, i, all) => all.findIndex((x) => x.art === w.art) === i)
+    .slice(0, SLOTS);
+---
+
+<div class="user" data-user={user.id}>
+    <div class="head">
+        <Avatar id={user.id} name={user.name} size={48} />
+        <span class="who">
+            <span class="name" lang="ja">{user.name}</span>
+            <small>@{user.account}</small>
+        </span>
+        <FollowButton followed={followed} />
+    </div>
+    <div class="thumbs">
+        {Array.from({ length: SLOTS }, (_, i) => (works[i] ? <Art work={works[i]} class="tile" /> : <i class="tile empty" />))}
+    </div>
+</div>
+
+<style>
+    .user {
+        padding: calc(var(--u) * 16);
+        border-radius: calc(var(--u) * 16);
+        background: var(--surface-low);
+    }
+    .head {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 12);
+    }
+    .who {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .name {
+        font-size: calc(var(--u) * 14);
+        font-weight: 500;
+        line-height: calc(var(--u) * 20);
+        text-underline-offset: 0.2em;
+    }
+    .name[data-hover] {
+        text-decoration: underline;
+    }
+    small {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 11);
+        line-height: calc(var(--u) * 16);
+        color: var(--muted-foreground);
+    }
+    .thumbs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: calc(var(--u) * 6);
+        margin-top: calc(var(--u) * 12);
+    }
+    .thumbs :global(.tile) {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: calc(var(--u) * 8);
+    }
+    .empty {
+        background: color-mix(in srgb, var(--muted) 60%, transparent);
+    }
+</style>

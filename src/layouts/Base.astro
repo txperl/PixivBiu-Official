@@ -1,7 +1,7 @@
 ---
 import outfit from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import googleSans from "@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2?url";
-import { LOCALES, localeUrl } from "../i18n/locales";
+import { KEEP_KEY, LOCALES, localeUrl } from "../i18n/locales";
 import { m } from "../paraglide/messages.js";
 import { seedIdsByHex, themeCss } from "../theme/schemes";
 import { COLOR_MODE_KEY, DEFAULT_SEED, SEED_COLOR_KEY } from "../theme/seeds";
@@ -55,6 +55,29 @@ const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MO
             set:html={`@font-face{font-family:"Google Sans Variable";src:url(${googleSans}) format("woff2-variations");font-weight:400 700;font-display:swap}@font-face{font-family:"Outfit";src:url(${outfit}) format("woff2");font-weight:600;font-display:swap}`}
         />
         <style is:inline set:html={themeCss()} />
+        <script is:inline define:vars={{ keepKey: KEEP_KEY }}>
+            // Before first paint: a language switch made from a [data-keep] element opens the page with
+            // that element where it was on screen, its sections already in (scripts/motion.ts mountReveal).
+            try {
+                const kept = JSON.parse(sessionStorage.getItem(keepKey) ?? "null");
+                sessionStorage.removeItem(keepKey);
+                if (kept) {
+                    document.documentElement.dataset.landing = "";
+                    // The first paint waits for the element, and comes scrolled to it.
+                    const expect = document.createElement("link");
+                    expect.rel = "expect";
+                    expect.href = `#${kept.id}`;
+                    expect.setAttribute("blocking", "render");
+                    document.head.append(expect);
+                    const land = () => {
+                        const el = document.getElementById(kept.id);
+                        if (el) scrollTo({ top: scrollY + el.getBoundingClientRect().top - kept.top, behavior: "instant" });
+                        else requestAnimationFrame(land);
+                    };
+                    requestAnimationFrame(land);
+                }
+            } catch {}
+        </script>
         <script is:inline define:vars={{ theme }}>
             // Before first paint: the stored light/dark preference and seed colour, as PixivBiu
             // stores them (public/theme-init.js there). src/scripts/theme.ts takes over from here.

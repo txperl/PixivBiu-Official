@@ -7,15 +7,22 @@
     animation-duration: 280ms;
     animation-timing-function: var(--ease-in-out);
 }
-/* The theme controls stay live over the crossfading page, so their own motion plays. */
+/* The theme controls stay live over the crossfading page, so their own motion plays. Each needs a
+   name of its own: the Appearance control, and the screenshot's light/dark toggle. */
 :root[data-theme-crossfade] [data-theme-control] {
     view-transition-name: theme-control;
 }
+:root[data-theme-crossfade] [data-theme-control="toggle"] {
+    view-transition-name: theme-toggle;
+}
 :root[data-theme-crossfade]::view-transition-group(theme-control),
-:root[data-theme-crossfade]::view-transition-new(theme-control) {
+:root[data-theme-crossfade]::view-transition-new(theme-control),
+:root[data-theme-crossfade]::view-transition-group(theme-toggle),
+:root[data-theme-crossfade]::view-transition-new(theme-toggle) {
     animation: none;
 }
-:root[data-theme-crossfade]::view-transition-old(theme-control) {
+:root[data-theme-crossfade]::view-transition-old(theme-control),
+:root[data-theme-crossfade]::view-transition-old(theme-toggle) {
     display: none;
 }
 

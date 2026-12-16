@@ -1,0 +1,90 @@
+---
+// An author, found by searching: the search's Users tab (pages/search/results.tsx), then their page
+// (pages/user), where one of their works is bookmarked with tags. On entry the Users tab is chosen,
+// the author's name is followed to their page, and the pointer rests on a work's heart: the chooser
+// opens, Tags opens the editor, two tags are picked, and Bookmark saves it. The HTML shows their page,
+// the work bookmarked.
+import { ALL_WORKS, ARTISTS, byId } from "../../../data/works";
+import { m } from "../../../paraglide/messages.js";
+import BookmarkPopover from "../parts/BookmarkPopover.astro";
+import Grid from "../parts/Grid.astro";
+import Page from "../parts/Page.astro";
+import ProfileHeader from "../parts/ProfileHeader.astro";
+import Scene from "../parts/Scene.astro";
+import SearchBar from "../parts/SearchBar.astro";
+import Tabs from "../parts/Tabs.astro";
+import UserCard from "../parts/UserCard.astro";
+
+const L = { locale: Astro.locals.locale };
+const author = ARTISTS.minato;
+// The search's works, as the search scene's results stand at first; the users it finds, the author
+// first (Home's followed authors are followed here too).
+const found = [...ALL_WORKS].sort((a, b) => b.bookmarks - a.bookmarks).slice(0, 8);
+const USERS = [
+    { user: author, followed: true },
+    { user: ARTISTS.haru, followed: true },
+    { user: ARTISTS.sora, followed: true },
+    { user: ARTISTS.tsumugi, followed: false },
+];
+// Their illustrations, ordered so two cuts of one picture never sit side by side; the first is the
+// one bookmarked.
+const marked = 124518302;
+const works = [marked, 124517980, 124519532, 124516254, 124519870, 124513442, 124514873]
+    .map(byId)
+    .map((w) => (w.id === marked ? { ...w, liked: true } : w));
+// The tag editor's choices: the account's own tags, then the work's.
+const TAGS = ["夜景", "背景資料", "お気に入り", "風景", "オリジナル", "港町", "提灯", "夜の街", "雨"];
+---
+
+<Scene name="author">
+    <Page nav="search" away>
+        <SearchBar value="夜景" />
+        <Tabs items={[m.search_results_tab_illust({}, L), m.search_results_tab_user({}, L)]} active={1} />
+        <div class="body" data-tab="users">
+            <div data-key="works"><Grid works={found} /></div>
+            <div data-key="users" class="users">{USERS.map((u) => <UserCard {...u} />)}</div>
+        </div>
+    </Page>
+    <Page>
+        <ProfileHeader
+            id={author.id}
+            name={author.name}
+            account={author.account}
+            bio={"夜の街と海を描いています。\nお仕事のご依頼はメールまで。"}
+            premium
+            followed
+            stats={[works.length, 1, 214, 3240]}
+        />
+        <Tabs items={[m.user_tab_illust({}, L), m.user_tab_manga({}, L), m.user_tab_following({}, L), m.user_tab_bookmarks({}, L)]} />
+        <div class="marked" data-marked={marked}><Grid works={works} /></div>
+        <BookmarkPopover tags={TAGS} />
+    </Page>
+</Scene>
+
+<style>
+    /* The search's tab, works or users, one over the other; the current one shows. */
+    .body {
+        display: grid;
+    }
+    .body > * {
+        grid-area: 1 / 1;
+        transition:
+            opacity 260ms var(--ease-standard),
+            visibility 0s;
+    }
+    .body[data-tab="works"] > [data-key="users"],
+    .body[data-tab="users"] > [data-key="works"] {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 260ms var(--ease-standard),
+            visibility 0s 260ms;
+    }
+    /* UserList: two columns. */
+    .users {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        align-content: start;
+        gap: calc(var(--u) * 12);
+    }
+</style>

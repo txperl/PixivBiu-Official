@@ -97,7 +97,7 @@
     transition-duration: 140ms;
 }
 
-/* PixivBiu's Segmented control: a muted track and a raised pill. */
+/* PixivBiu's Segmented control: a recessed track (--control) and the choice on a primary pill. */
 .segmented {
     position: relative;
     display: inline-grid;
@@ -106,7 +106,7 @@
     flex-shrink: 0;
     padding: 3px;
     border-radius: 9999px;
-    background: var(--muted);
+    background: var(--control);
 }
 .segmented .pill {
     position: absolute;
@@ -114,10 +114,7 @@
     left: 0;
     height: calc(100% - 6px);
     border-radius: 9999px;
-    background: var(--background);
-    box-shadow:
-        0 1px 2px rgb(0 0 0 / 0.08),
-        0 0 0 1px color-mix(in srgb, var(--foreground) 5%, transparent);
+    background: var(--primary);
     pointer-events: none;
     transition:
         transform 220ms var(--ease-emphasized),
@@ -141,9 +138,11 @@
     white-space: nowrap;
     transition: color 180ms var(--ease-emphasized);
 }
-.segmented button:hover,
-.segmented button[aria-pressed="true"] {
+.segmented button:hover:not([aria-pressed="true"]) {
     color: var(--foreground);
+}
+.segmented button[aria-pressed="true"] {
+    color: var(--primary-foreground);
 }
 
 /* ---------- Demo trays ---------- */
@@ -199,7 +198,7 @@
     padding: 2.5px;
     gap: 2px;
     border-radius: 9999px;
-    background: var(--muted);
+    background: var(--control);
 }
 .mini-seg button {
     height: 26px;
@@ -215,16 +214,14 @@
     cursor: pointer;
     transition:
         background-color 180ms var(--ease-emphasized),
-        color 180ms,
-        box-shadow 180ms;
+        color 180ms;
 }
-.mini-seg button:hover {
+.mini-seg button:hover:not([aria-pressed="true"]) {
     color: var(--foreground);
 }
 .mini-seg button[aria-pressed="true"] {
-    background: var(--background);
-    color: var(--foreground);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    background: var(--primary);
+    color: var(--primary-foreground);
 }
 
 .small-btn {

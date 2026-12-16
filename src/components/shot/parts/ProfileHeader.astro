@@ -1,0 +1,125 @@
+---
+// PixivBiu's ProfileHeader (pages/user/user-page.tsx) for someone else's page: avatar, name, account
+// and bio, the follow button, and the counts.
+import { m } from "../../../paraglide/messages.js";
+import { formatCount } from "../app";
+import Avatar from "./Avatar.astro";
+import FollowButton from "./FollowButton.astro";
+
+interface Props {
+    id: number;
+    name: string;
+    account: string;
+    bio: string;
+    premium?: boolean;
+    followed?: boolean;
+    stats: [number, number, number, number];
+}
+const { id, name, account, bio, premium = false, followed = false, stats } = Astro.props;
+const L = { locale: Astro.locals.locale };
+const LABELS = [m.user_stat_illust({}, L), m.user_stat_manga({}, L), m.user_stat_following({}, L), m.user_stat_bookmarks({}, L)];
+---
+
+<header class="profile">
+    <div class="top">
+        <Avatar id={id} name={name} size={80} />
+        <div class="id">
+            <div class="name">
+                <h2 lang="ja">{name}</h2>
+                {premium && <span class="premium">Premium</span>}
+            </div>
+            <span class="account">@{account}</span>
+            <p lang="ja">{bio}</p>
+        </div>
+        <FollowButton followed={followed} />
+    </div>
+    <div class="stats">
+        {
+            stats.map((n, i) => (
+                <span class="stat">
+                    <b>{formatCount(n)}</b>
+                    {LABELS[i]}
+                </span>
+            ))
+        }
+    </div>
+</header>
+
+<style>
+    .profile {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 16);
+        padding: calc(var(--u) * 20) calc(var(--u) * 24);
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-low);
+    }
+    .top {
+        display: flex;
+        align-items: flex-start;
+        gap: calc(var(--u) * 20);
+    }
+    .top :global(.avatar) {
+        box-shadow: 0 0 0 calc(var(--u) * 2) rgb(255 255 255 / 0.8);
+    }
+    .id {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 4);
+    }
+    .name {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 8);
+    }
+    h2 {
+        margin: 0;
+        font-size: calc(var(--u) * 24);
+        font-weight: 600;
+        line-height: calc(var(--u) * 32);
+    }
+    .premium {
+        padding: calc(var(--u) * 2) calc(var(--u) * 8);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+        color: var(--tertiary);
+        font-size: calc(var(--u) * 10);
+        font-weight: 500;
+        line-height: 1.5;
+    }
+    .account {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 16);
+        color: var(--muted-foreground);
+    }
+    p {
+        margin: calc(var(--u) * 4) 0 0;
+        font-size: calc(var(--u) * 12);
+        line-height: 1.625;
+        white-space: pre-line;
+        color: color-mix(in srgb, var(--foreground) 85%, transparent);
+    }
+    .stats {
+        display: flex;
+        gap: calc(var(--u) * 8);
+        padding-top: calc(var(--u) * 12);
+        border-top: 1px solid color-mix(in srgb, var(--muted) 50%, transparent);
+        font-size: calc(var(--u) * 12);
+        color: var(--muted-foreground);
+    }
+    .stat {
+        display: flex;
+        align-items: baseline;
+        gap: calc(var(--u) * 6);
+        padding: calc(var(--u) * 4) calc(var(--u) * 8);
+    }
+    .stat b {
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 14);
+        font-weight: 600;
+        color: var(--foreground);
+    }
+</style>

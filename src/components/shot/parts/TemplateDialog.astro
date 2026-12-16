@@ -1,0 +1,252 @@
+---
+// PixivBiu's template editor (pages/settings/components/template-edit-dialog.tsx): the template being
+// written, the fields to put in it, and the path it makes. The screenshot opens it on the file name and
+// puts the author in front as a folder: [data-open] on .tpl is the dialog up, [data-step] on the
+// dialog how far the edit has got (0 as opened, 1 the caret moved to the start, 2 the author put in,
+// 3 the "/" typed).
+import { m } from "../../../paraglide/messages.js";
+import { FILE_TEMPLATE, NAMED, OUTPUT_DIR } from "../scenes/settings";
+import AppIcon from "./AppIcon.astro";
+
+const L = { locale: Astro.locals.locale };
+// features/settings/naming-tokens.ts NAMING_MENU, as it is offered for the file name; the dates open
+// their formats, so they carry a chevron.
+const FIELDS = [
+    { label: m.settings_template_field_id({}, L) },
+    { label: m.settings_template_field_type({}, L) },
+    { label: m.settings_template_field_title({}, L) },
+    { label: m.settings_template_field_title_trunc({}, L) },
+    { label: m.settings_template_field_author({}, L), key: "author" },
+    { label: m.settings_template_field_authorid({}, L) },
+    { label: m.settings_template_field_posted({}, L), dates: true },
+    { label: m.settings_template_field_today({}, L), dates: true },
+    { label: m.settings_template_field_ext({}, L) },
+];
+const file = `${NAMED.id}_${NAMED.title}.jpg`;
+---
+
+<div class="tpl">
+    <div class="dialog" data-step="3">
+        <span class="close"><AppIcon name="close" size={16} stroke={2} /></span>
+        <h3>{m.cfg_download_file_template({}, L)}</h3>
+        <section>
+            <h4>{m.settings_template_editor({}, L)}</h4>
+            <div class="editor" data-editor>
+                <i class="caret" data-at="1"></i><span class="author">{FILE_TEMPLATE.author}</span><i class="caret" data-at="2"></i><span
+                    class="slash">/</span
+                ><i class="caret" data-at="3"></i>{FILE_TEMPLATE.rest}<i class="caret" data-at="0"></i>
+            </div>
+        </section>
+        <section>
+            <h4>{m.settings_template_insert_field({}, L)}</h4>
+            <div class="fields">
+                {
+                    FIELDS.map((f) => (
+                        <span class="chip" data-field={f.key}>
+                            {f.label}
+                            {f.dates && <AppIcon name="chevronDown" size={12} stroke={2} />}
+                        </span>
+                    ))
+                }
+            </div>
+        </section>
+        <section>
+            <h4>{m.settings_template_preview({}, L)}</h4>
+            <code lang="ja"
+                ><span class="dir">{OUTPUT_DIR}/</span><span class="author">{NAMED.artist.name}</span><span class="slash">/</span
+                >{file}</code
+            >
+        </section>
+        <div class="foot">
+            <span class="btn ghost">{m.settings_template_reset_default({}, L)}</span>
+            <span class="btn outline">{m.common_cancel({}, L)}</span>
+            <span class="btn primary" data-done>{m.settings_template_done({}, L)}</span>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* The backdrop over the whole window; the dialog 576 wide, opening with a fade and a 95% zoom. */
+    .tpl {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        background: rgb(0 0 0 / 0.3);
+        transition:
+            opacity 150ms var(--ease-standard),
+            visibility 0s;
+    }
+    :global(.screen:not([data-view="settings"])) .tpl,
+    .tpl:not([data-open]) {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 150ms var(--ease-standard),
+            visibility 0s 150ms;
+    }
+    .dialog {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 20);
+        width: calc(var(--u) * 576);
+        padding: calc(var(--u) * 16);
+        border-radius: calc(var(--u) * 14);
+        background: var(--surface-mid);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent);
+        overflow: hidden;
+        font-size: calc(var(--u) * 14);
+        transition: scale 150ms var(--ease-standard);
+    }
+    :global(.screen:not([data-view="settings"])) .dialog,
+    .tpl:not([data-open]) .dialog {
+        scale: 0.95;
+    }
+    .close {
+        position: absolute;
+        top: calc(var(--u) * 8);
+        right: calc(var(--u) * 8);
+        display: grid;
+        place-items: center;
+        width: calc(var(--u) * 28);
+        height: calc(var(--u) * 28);
+    }
+    h3 {
+        margin: 0;
+        font-size: calc(var(--u) * 16);
+        font-weight: 500;
+        line-height: 1;
+    }
+    /* Each part: its name over it, 8 apart. */
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 8);
+    }
+    h4 {
+        display: flex;
+        align-items: center;
+        min-height: calc(var(--u) * 24);
+        margin: 0;
+        font-size: calc(var(--u) * 12);
+        font-weight: 500;
+        color: var(--muted-foreground);
+    }
+    /* The editor and the preview share their metrics: 12 across, 8 down, 20-unit lines. */
+    .editor,
+    code {
+        padding: calc(var(--u) * 8) calc(var(--u) * 12);
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        line-height: calc(var(--u) * 20);
+        word-break: break-all;
+    }
+    .editor {
+        border-radius: calc(var(--u) * 10);
+        box-shadow:
+            inset 0 0 0 1px var(--primary),
+            0 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+    code {
+        display: block;
+        min-height: calc(var(--u) * 36);
+        border-radius: calc(var(--u) * 10);
+        background: var(--muted);
+    }
+    .dir {
+        color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
+    }
+    /* What the edit puts in: there from its step on, lit for a moment as it arrives. */
+    .author,
+    .slash {
+        border-radius: calc(var(--u) * 3);
+        animation: arrive 1200ms var(--ease-standard);
+    }
+    .dialog[data-step="0"] .author,
+    .dialog[data-step="1"] .author,
+    .dialog:not([data-step="3"]) .slash {
+        display: none;
+    }
+    @keyframes arrive {
+        from {
+            background: color-mix(in srgb, var(--primary) 22%, transparent);
+        }
+    }
+    .caret {
+        display: none;
+        width: 1px;
+        height: calc(var(--u) * 14);
+        margin: 0 -0.5px;
+        vertical-align: calc(var(--u) * -2);
+        background: var(--foreground);
+        animation: blink 1s steps(1) infinite;
+    }
+    .dialog[data-step="0"] .caret[data-at="0"],
+    .dialog[data-step="1"] .caret[data-at="1"],
+    .dialog[data-step="2"] .caret[data-at="2"],
+    .dialog[data-step="3"] .caret[data-at="3"] {
+        display: inline-block;
+    }
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+    /* The fields: small outline buttons. */
+    .fields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(var(--u) * 6);
+    }
+    .chip,
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        border-radius: calc(var(--u) * 10);
+        white-space: nowrap;
+        transition: scale 150ms var(--ease-standard);
+    }
+    .chip {
+        height: calc(var(--u) * 24);
+        padding: 0 calc(var(--u) * 8);
+        background: var(--background);
+        box-shadow: inset 0 0 0 1px var(--border);
+        font-size: calc(var(--u) * 12);
+    }
+    .chip :global(.icon) {
+        color: var(--muted-foreground);
+    }
+    .chip[data-press],
+    .btn[data-press] {
+        scale: 0.95;
+    }
+    /* The footer: a muted band across the dialog's foot, Reset apart on the left. */
+    .foot {
+        display: flex;
+        gap: calc(var(--u) * 8);
+        margin: 0 calc(var(--u) * -16) calc(var(--u) * -16);
+        padding: calc(var(--u) * 16);
+        border-top: 1px solid var(--hairline);
+        background: color-mix(in srgb, var(--muted) 50%, transparent);
+    }
+    .btn {
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 10);
+        font-size: calc(var(--u) * 12.8);
+        font-weight: 500;
+    }
+    .ghost {
+        margin-right: auto;
+    }
+    .outline {
+        background: var(--background);
+        box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+</style>

@@ -41,6 +41,10 @@
 
     --hairline: color-mix(in srgb, var(--foreground) 8%, transparent);
     --hairline-strong: color-mix(in srgb, var(--foreground) 13%, transparent);
+    /* PixivBiu's one rule for form controls (components/ui/control-styles.ts): a segmented track, a
+       chip or a field rests recessed in this tint of the ink; the choice made, or a field set away
+       from its default, fills with the primary colour. Navigation's "current" stays secondary. */
+    --control: color-mix(in srgb, var(--foreground) 6%, transparent);
 
     --pad: 52px;
     --frame: 1120px;

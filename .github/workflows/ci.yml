@@ -38,3 +38,6 @@ jobs:
       # Biome without writing, every language's messages complete, then astro check and the build.
       - name: Check and build
         run: bun run ci
+        env:
+          # The build reads the App's stars and releases from GitHub (src/data/github.ts).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

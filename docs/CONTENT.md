@@ -4,7 +4,7 @@ Where each piece of content lives. Run `bun run check` after any change.
 
 | What                                                                  | Where                                                                                                  |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Version, stars, release count, first year, download links, Docker run | `src/data/project.ts`. The last year shown is the year of the build.                                   |
+| Version, stars, release count, first year, download links, Docker run | `src/data/project.ts`; version, stars and releases from GitHub at build. Last year: the build's.       |
 | Copy                                                                  | `messages/{en,zh-CN,zh-TW,ja}.json`                                                                    |
 | Feature and FAQ lists (page, JSON-LD, llms.txt)                       | `src/data/facts.ts` picks the messages; the text itself is in `messages/`.                             |
 | Works in the demos (titles, artists, bookmarks, pictures)             | `src/data/works.ts`; pictures in `src/assets/art/<key>.jpg`, one a work (see below).                   |

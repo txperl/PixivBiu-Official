@@ -1,0 +1,28 @@
+name: Refresh
+
+# The site reads PixivBiu's version, stars and release count from GitHub when it builds. This rebuilds it
+# once a day through the Cloudflare Pages deploy hook, so the stars stay current. The App's release
+# workflow calls the same hook as soon as a release is published, for the version.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Rebuild the site
+    # Forks have no deploy hook.
+    if: github.repository == 'txperl/PixivBiu-Official'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the deploy hook
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::The CF_PAGES_DEPLOY_HOOK secret is not set; nothing to do."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null

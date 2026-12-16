@@ -1,14 +1,15 @@
 ---
 // The primary call to action. It names the visitor's own platform, which Base.astro puts on <html> as
-// data-os before the first paint: every label is in the HTML, and the CSS shows the one for it.
-import { LINKS, PLATFORMS } from "../../data/project";
+// data-os before the first paint: every label is in the HTML, and the CSS shows the one for it. It leads
+// to the download section, where that platform's row is marked, next to the other ways to start.
+import { PLATFORMS } from "../../data/project";
 import { m } from "../../paraglide/messages.js";
 import Icon from "./Icon.astro";
 
 const L = { locale: Astro.locals.locale };
 ---
 
-<a class="ink-btn" href={LINKS.latest} target="_blank" rel="noopener">
+<a class="ink-btn" href="#download">
     <Icon name="download" size={16} />
     <span class="label">{m.cta_desktop({}, L)}</span>
     {Object.entries(PLATFORMS).map(([os, name]) => <span class="label" data-os={os}>{m.cta_desktop_os({ os: name }, L)}</span>)}

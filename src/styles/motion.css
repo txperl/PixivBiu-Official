@@ -121,9 +121,12 @@ strong.t-swap {
     }
 }
 
-/* Reduced motion: every transition and animation ends at once. */
+/* Reduced motion: every transition and animation ends at once, and links jump instead of scrolling. */
 /* biome-ignore-start lint/complexity/noImportantStyles: must beat every component's own timing */
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
     *,
     *::before,
     *::after {

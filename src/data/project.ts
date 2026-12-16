@@ -1,10 +1,20 @@
 // Facts about PixivBiu the page states. Update them here; nothing else repeats them.
-const REPO = "https://github.com/txperl/PixivBiu";
+import { repoNumbers } from "./github";
+
+const REPO_NAME = "txperl/PixivBiu";
+const REPO = `https://github.com/${REPO_NAME}`;
+
+// Version, stars and releases come from GitHub at build time (data/github.ts). These are only what a
+// build without GitHub shows; bring them up to date now and then.
+const live = await repoNumbers(REPO_NAME, { version: "v3.2.3", stars: 1510, releases: 45 });
+
+// Stars rounded down to a tenth of a thousand ("1.5k"), so the page never claims more than there are.
+const compact = (n: number) => (n < 1000 ? String(n) : `${Math.floor(n / 100) / 10}k`);
 
 export const PROJECT = {
-    version: "v3.2.2",
-    stars: "1.5k",
-    releases: 44,
+    version: live.version,
+    stars: compact(live.stars),
+    releases: live.releases,
     license: "MIT",
     author: "Trii Hsia",
     firstYear: 2018,

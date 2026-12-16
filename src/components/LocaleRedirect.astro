@@ -1,0 +1,29 @@
+---
+// The root is the one page with no language in its address. Before anything is painted it sends a
+// visitor who picked a language in a language menu back to it, and anyone else to their browser's
+// (PixivBiu's rule, i18n/locales.ts). Without JavaScript, or for English, the page stays. Base.astro
+// puts it on the English root only: the prefixed pages open as linked.
+import { LOCALE_KEY, LOCALES, localeUrl, NAVIGATOR_MATCH } from "../i18n/locales";
+
+const detect = { key: LOCALE_KEY, match: NAVIGATOR_MATCH, urls: Object.fromEntries(LOCALES.map((l) => [l.code, localeUrl(l.code)])) };
+---
+
+<script is:inline define:vars={{ detect }}>
+    (() => {
+        let to = "";
+        try {
+            to = detect.urls[localStorage.getItem(detect.key) ?? ""] ?? "";
+        } catch {}
+        if (!to) {
+            const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+            const code = langs
+                .map((l) => detect.match.find(([prefix]) => (l ?? "").toLowerCase().startsWith(prefix))?.[1])
+                .find(Boolean);
+            to = detect.urls[code ?? "en"];
+        }
+        if (to === location.pathname) return;
+        // Nothing of this page is painted on the way.
+        document.documentElement.style.display = "none";
+        location.replace(to + location.search + location.hash);
+    })();
+</script>

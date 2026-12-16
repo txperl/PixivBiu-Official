@@ -2,6 +2,7 @@
 import outfit from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import googleSans from "@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2?url";
 import icon from "../assets/icon.png";
+import LocaleRedirect from "../components/LocaleRedirect.astro";
 import { KEEP_KEY, LOCALES, localeUrl } from "../i18n/locales";
 import { m } from "../paraglide/messages.js";
 import { jsonLd, structuredData } from "../seo/schema";
@@ -30,6 +31,8 @@ const pageUrl = url(localeUrl(locale));
 const cards = import.meta.glob<ImageMetadata>("../assets/og/*.jpg", { eager: true, import: "default" });
 const card = cards[`../assets/og/${here.path || "en"}.jpg`];
 const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MODE_KEY, seedKey: SEED_COLOR_KEY };
+// Only the English root sends visitors on to their language; the 404 (noindex) stays put.
+const detect = locale === "en" && !noindex;
 ---
 
 <!doctype html>
@@ -37,6 +40,7 @@ const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MO
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {detect && <LocaleRedirect />}
         <title>{title}</title>
         <meta name="description" content={description} />
         {

@@ -10,7 +10,7 @@ Keep this file short. Detailed explanations belong in `docs/`. Write each prose 
 
 | Subject                               | Authority                                                                                                            |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Project facts (version, links, years) | [src/data/project.ts](src/data/project.ts)                                                                           |
+| Project facts (version, links, years) | [src/data/project.ts](src/data/project.ts); version, stars and releases live from GitHub at build time               |
 | Copy, every language                  | [messages/](messages), checked by [scripts/check-messages.ts](scripts/check-messages.ts)                             |
 | Feature and FAQ lists                 | [src/data/facts.ts](src/data/facts.ts)                                                                               |
 | Languages and their URLs              | [src/i18n/locales.ts](src/i18n/locales.ts)                                                                           |
@@ -38,7 +38,7 @@ Keep this file short. Detailed explanations belong in `docs/`. Write each prose 
 - **Colours** come from CSS variables only. Theme storage keys and palette generation match the App.
 - **The screenshot** takes geometry and copy from the App's source, not by eye. Don't draw R-18 categories, and don't use real Pixiv works anywhere: the illustrations are generated.
 - **Generated files.** Never edit `src/paraglide/` or `dist/`. Commit the share cards (`src/assets/og/`) and `public/apple-touch-icon.png` that `bun run og` writes.
-- **No language redirect.** `/` is English for everyone; hreflang and the language menus lead to the other pages.
+- **Language on `/`.** `/` is the English page, but it sends visitors on to the language they picked in a language menu or, on a first visit, to their browser's (the App's rule). The prefixed pages never redirect.
 - **Comments** explain why, in plain English, at the place they apply.
 - **Docs.** When behaviour changes, update its document in `docs/` in the same change.
 

@@ -6,24 +6,39 @@ import Icon from "./ui/Icon.astro";
 
 const L = { locale: Astro.locals.locale };
 const lines = (text: string) => text.split("\n");
+// Each row: the package formats, then the architectures, in the same two columns everywhere.
 const GROUPS = [
     {
         name: "Desktop",
         alt: m.download_desktop_alt({}, L),
         desc: lines(m.download_desktop_desc({}, L)),
         rows: [
-            { os: "macos", icon: "apple", name: PLATFORMS.macos, desc: m.os_macos_desc({}, L), href: LINKS.latest },
-            { os: "windows", icon: "windows", name: PLATFORMS.windows, desc: m.os_windows_desc({}, L), href: LINKS.latest },
-            { os: "linux", icon: "linux", name: PLATFORMS.linux, desc: "AppImage · deb · rpm · x64", href: LINKS.latest },
+            {
+                os: "macos",
+                icon: "apple",
+                name: PLATFORMS.macos,
+                formats: ["DMG"],
+                arch: [m.arch_apple_silicon({}, L), "Intel"],
+                href: LINKS.latest,
+            },
+            { os: "windows", icon: "windows", name: PLATFORMS.windows, formats: ["EXE"], arch: ["x64"], href: LINKS.latest },
+            { os: "linux", icon: "linux", name: PLATFORMS.linux, formats: ["AppImage", "deb", "rpm"], arch: ["x64"], href: LINKS.latest },
         ],
     },
     {
         name: "Core",
-        alt: "",
+        alt: Object.values(PLATFORMS).join(" · "),
         desc: lines(m.download_core_desc({}, L)),
         rows: [
-            { icon: "terminal", name: "Core", desc: "macOS / Windows / Linux · x64 / arm64", href: LINKS.latest },
-            { icon: "cube", name: "Docker", desc: m.docker_desc({}, L), href: LINKS.docker, go: m.docker_go({}, L) },
+            { icon: "terminal", name: "Core", formats: ["tar.gz", "zip"], arch: ["x64", "arm64"], href: LINKS.latest },
+            {
+                icon: "cube",
+                name: "Docker",
+                formats: [m.format_image({}, L)],
+                arch: ["x64", "arm64"],
+                href: LINKS.docker,
+                go: m.docker_go({}, L),
+            },
         ],
         docker: true,
     },
@@ -67,7 +82,14 @@ const [before, after] = command.split(volume);
                                         {r.name}
                                         {"os" in r && <em>{m.your_os({}, L)}</em>}
                                     </span>
-                                    <span class="desc">{r.desc}</span>
+                                    <span class="detail">
+                                        <span class="formats">
+                                            {r.formats.map((f) => (
+                                                <code>{f}</code>
+                                            ))}
+                                        </span>
+                                        <span class="arch">{r.arch.join(" · ")}</span>
+                                    </span>
                                     <span class="go">
                                         {"go" in r ? r.go : m.download_go({}, L)}
                                         <Chevron />
@@ -179,7 +201,9 @@ const [before, after] = command.split(volume);
     }
     .toc a {
         display: grid;
-        grid-template-columns: 36px minmax(0, 2.4fr) minmax(0, 4fr) 92px;
+        /* The detail columns fit their longest entries (AppImage deb rpm; Apple シリコン · Intel), so they
+           line up in both groups; the name, with its "Yours" tag, takes the rest. */
+        grid-template-columns: 36px minmax(0, 1fr) 156px 148px 92px;
         align-items: center;
         gap: 16px;
         padding: 18px 0;
@@ -227,7 +251,26 @@ const [before, after] = command.split(volume);
         letter-spacing: 0;
         vertical-align: 0.5em;
     }
-    .desc {
+    /* Its two parts are the row's two middle columns; on narrower screens they share a line under the name. */
+    .detail {
+        display: contents;
+    }
+    .formats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    /* The shape of the opening's version tag, outlined: a label, not a control. */
+    code {
+        padding: 2px 7px;
+        border-radius: 5px;
+        box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        line-height: 1.3;
+    }
+    .arch {
         font-size: 14px;
         line-height: 1.6;
         color: var(--muted-foreground);
@@ -311,6 +354,21 @@ const [before, after] = command.split(volume);
         justify-content: center;
     }
 
+    /* Too narrow for a name with its tag beside both detail columns: the detail moves under the name. */
+    @media (max-width: 1100px) {
+        .toc a {
+            grid-template-columns: 36px minmax(0, 1fr) auto;
+        }
+        .detail {
+            grid-row: 2;
+            grid-column: 2 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 12px;
+        }
+    }
+
     @media (max-width: 960px) {
         .group {
             grid-template-columns: minmax(0, 1fr);
@@ -326,9 +384,7 @@ const [before, after] = command.split(volume);
         .toc a:first-child {
             padding-top: 0;
         }
-        .desc {
-            grid-row: 2;
-            grid-column: 2 / -1;
+        .arch {
             font-size: 13px;
         }
         pre {

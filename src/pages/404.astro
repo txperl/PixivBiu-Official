@@ -5,7 +5,8 @@ import Base from "../layouts/Base.astro";
 import { m } from "../paraglide/messages.js";
 
 // One page for every address that doesn't exist: it can't know the visitor's language, so it offers
-// all four home pages, each in its own language.
+// all four home pages, each in its own language. The one chosen is remembered, as in the language menus,
+// so the root doesn't send the visitor on to the browser's language.
 Astro.locals.locale = "en";
 ---
 
@@ -17,13 +18,19 @@ Astro.locals.locale = "en";
                 LOCALES.map((l) => (
                     <li lang={l.code}>
                         <p>{m.notfound_title({}, { locale: l.code })}</p>
-                        <a href={localeUrl(l.code)}>{m.notfound_back({}, { locale: l.code })}</a>
+                        <a href={localeUrl(l.code)} lang={l.code} hreflang={l.code} data-locale-link>
+                            {m.notfound_back({}, { locale: l.code })}
+                        </a>
                     </li>
                 ))
             }
         </ul>
     </main>
 </Base>
+
+<script>
+    import "../scripts/locale-links";
+</script>
 
 <style>
     .lost {

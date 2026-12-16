@@ -1,0 +1,93 @@
+---
+// The share card (og:image), 1200×630: the name, the tagline, and the opening screenshot's window, drawn
+// with the page's own parts. scripts/og.ts photographs it into src/assets/og/. It exists only under the
+// dev server: the build leaves it out, so it is never published or indexed.
+import icon from "../../assets/icon.png";
+import Shot from "../../components/shot/Shot.astro";
+import { LOCALES, type Locale } from "../../i18n/locales";
+import Base from "../../layouts/Base.astro";
+import { m } from "../../paraglide/messages.js";
+
+export function getStaticPaths() {
+    if (!import.meta.env.DEV) return [];
+    return LOCALES.map((l) => ({ params: { locale: l.path || undefined }, props: { locale: l.code } }));
+}
+
+const { locale } = Astro.props as { locale: Locale };
+Astro.locals.locale = locale;
+---
+
+<Base title="PixivBiu" noindex>
+    <main class="card">
+        <div class="brand">
+            <img src={icon.src} alt="" width="84" height="84" />
+            <div>
+                <p class="wordmark">PixivBiu</p>
+                <p class="tagline">{m.hero_tagline({}, { locale })}</p>
+            </div>
+        </div>
+        <div class="window"><Shot /></div>
+    </main>
+</Base>
+
+<style>
+    :global(html),
+    :global(body) {
+        margin: 0;
+        overflow: hidden;
+    }
+    .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--surface-low);
+    }
+    .brand {
+        position: absolute;
+        top: 64px;
+        left: 72px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+    }
+    /* The icon file is the macOS one, its squircle inset in the canvas: pull the margin in. */
+    img {
+        display: block;
+        margin: -6px;
+    }
+    p {
+        margin: 0;
+    }
+    .wordmark {
+        font-size: 50px;
+        color: var(--foreground);
+    }
+    .tagline {
+        margin-top: 10px;
+        font-size: 25px;
+        line-height: 1.3;
+        color: var(--muted-foreground);
+    }
+    /* The window, as wide as the card less its margins, running off the bottom edge. */
+    .window {
+        position: absolute;
+        top: 204px;
+        left: 72px;
+        width: 1056px;
+    }
+    .window :global(.shot) {
+        padding: 0;
+        border: 0;
+    }
+    /* Search's results with the filter panel open, without the work it goes on to open. */
+    .window :global(.bar),
+    .window :global(.cursor),
+    .window :global(.viewer) {
+        display: none;
+    }
+    /* The panel's finished state is scrolled down to the page filters: in a still it reads as cut off. */
+    .window :global(.panel[data-scrolled] .scroll) {
+        translate: none;
+    }
+</style>

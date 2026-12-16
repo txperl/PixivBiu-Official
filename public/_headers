@@ -7,3 +7,13 @@
 # Built assets carry a content hash in their names, so they never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Its language names aren't ASCII.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+# The *.pages.dev addresses serve the same site as biu.tls.moe: only the real one is indexed.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

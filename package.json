@@ -7,7 +7,8 @@
         "build": "astro check && astro build",
         "preview": "bunx wrangler pages dev dist",
         "check": "biome check --write . && bun run scripts/check-messages.ts",
-        "lint": "biome check ."
+        "lint": "biome check .",
+        "og": "bun run scripts/og.ts"
     },
     "dependencies": {
         "@astrojs/sitemap": "^3.7.8",
@@ -22,6 +23,8 @@
         "@inlang/paraglide-js": "^3.5.1",
         "@inlang/plugin-message-format": "^4.6.4",
         "@material/material-color-utilities": "0.4.0",
+        "playwright": "^1.66.0",
+        "sharp": "0.35.6",
         "typescript": "~6.0"
     }
 }

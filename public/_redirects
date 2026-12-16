@@ -1,0 +1,9 @@
+# Addresses from the old docsify site (2020–2026). Its pages lived behind #/… on the home page (Base.astro
+# sends #/lib/dl on to #download); these are the files it fetched, which search engines may have kept.
+/_media/favicon.png  /favicon.png  301
+/README.md           /             301
+/_sidebar.md         /             301
+/_cover.md           /             301
+/lib/*               /             301
+/develop/*           /             301
+/credit/*            /             301

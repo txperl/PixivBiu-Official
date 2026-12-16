@@ -1,8 +1,10 @@
 ---
 import outfit from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import googleSans from "@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2?url";
+import icon from "../assets/icon.png";
 import { KEEP_KEY, LOCALES, localeUrl } from "../i18n/locales";
 import { m } from "../paraglide/messages.js";
+import { jsonLd, structuredData } from "../seo/schema";
 import { seedIdsByHex, themeCss } from "../theme/schemes";
 import { COLOR_MODE_KEY, DEFAULT_SEED, SEED_COLOR_KEY } from "../theme/seeds";
 import "../styles/tokens.css";
@@ -21,6 +23,12 @@ const L = { locale };
 const { title = m.meta_title({}, L), noindex = false } = Astro.props;
 const description = m.meta_description({}, L);
 const url = (path: string) => new URL(path, Astro.site).href;
+const here = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
+const pageUrl = url(localeUrl(locale));
+// The share card, one per language (`bun run og` takes them). Hashed names: a new picture is a new URL,
+// so the sites that cache cards fetch it again.
+const cards = import.meta.glob<ImageMetadata>("../assets/og/*.jpg", { eager: true, import: "default" });
+const card = cards[`../assets/og/${here.path || "en"}.jpg`];
 const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MODE_KEY, seedKey: SEED_COLOR_KEY };
 ---
 
@@ -36,25 +44,55 @@ const theme = { seeds: seedIdsByHex(), fallback: DEFAULT_SEED, modeKey: COLOR_MO
                 <meta name="robots" content="noindex" />
             ) : (
                 <>
-                    <link rel="canonical" href={url(localeUrl(locale))} />
+                    <link rel="canonical" href={pageUrl} />
                     {LOCALES.map((l) => (
                         <link rel="alternate" hreflang={l.code} href={url(localeUrl(l.code))} />
                     ))}
                     <link rel="alternate" hreflang="x-default" href={url(localeUrl("en"))} />
                     <meta property="og:type" content="website" />
-                    <meta property="og:title" content={title} />
+                    <meta property="og:site_name" content="PixivBiu" />
+                    <meta property="og:title" content={`PixivBiu — ${m.hero_tagline({}, L)}`} />
                     <meta property="og:description" content={description} />
-                    <meta property="og:url" content={url(localeUrl(locale))} />
+                    <meta property="og:url" content={pageUrl} />
+                    <meta property="og:locale" content={here.og} />
+                    {LOCALES.filter((l) => l !== here).map((l) => (
+                        <meta property="og:locale:alternate" content={l.og} />
+                    ))}
+                    {card && (
+                        <>
+                            <meta property="og:image" content={url(card.src)} />
+                            <meta property="og:image:type" content="image/jpeg" />
+                            <meta property="og:image:width" content={String(card.width)} />
+                            <meta property="og:image:height" content={String(card.height)} />
+                            <meta property="og:image:alt" content={m.shot_label({}, L)} />
+                        </>
+                    )}
+                    <meta name="twitter:card" content="summary_large_image" />
+                    <script
+                        type="application/ld+json"
+                        set:html={jsonLd(
+                            structuredData({ locale, site: url("/"), url: pageUrl, image: card ? url(card.src) : url(icon.src) }),
+                        )}
+                    />
                 </>
             )
         }
         <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preload" href={googleSans} as="font" type="font/woff2" crossorigin />
         <style
             is:inline
             set:html={`@font-face{font-family:"Google Sans Variable";src:url(${googleSans}) format("woff2-variations");font-weight:400 700;font-display:swap}@font-face{font-family:"Outfit";src:url(${outfit}) format("woff2");font-weight:600;font-display:swap}`}
         />
         <style is:inline set:html={themeCss()} />
+        <script is:inline>
+            // Links into the old docsify site (biu.tls.moe/#/lib/dl…): its download page is the download
+            // section now; its other pages have no counterpart, so they land on the top.
+            if (location.hash.startsWith("#/")) {
+                const to = location.hash.startsWith("#/lib/dl") ? "#download" : "";
+                history.replaceState(null, "", location.pathname + location.search + to);
+            }
+        </script>
         <script is:inline define:vars={{ keepKey: KEEP_KEY }}>
             // Before first paint: a language switch made from a [data-keep] element opens the page with
             // that element where it was on screen, its sections already in (scripts/motion.ts mountReveal).

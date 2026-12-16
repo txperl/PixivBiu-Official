@@ -1,13 +1,10 @@
 ---
+import { faq } from "../data/facts";
 import { m } from "../paraglide/messages.js";
 
-const L = { locale: Astro.locals.locale };
-const QA = [
-    [m.faq_q1({}, L), m.faq_a1({}, L)],
-    [m.faq_q2({}, L), m.faq_a2({}, L)],
-    [m.faq_q3({}, L), m.faq_a3({}, L)],
-    [m.faq_q4({}, L), m.faq_a4({}, L)],
-];
+const { locale } = Astro.locals;
+const L = { locale };
+const QA = faq(locale);
 ---
 
 <section class="faq" data-reveal>

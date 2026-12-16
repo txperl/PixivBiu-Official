@@ -17,17 +17,19 @@ bun run dev       # 本地开发
 bun run build     # 类型检查后构建到 dist/
 bun run preview   # 用 Wrangler 按 Cloudflare Pages 的规则预览 dist/
 bun run check     # Biome 格式化与检查，并核对四种语言的文案是否齐全
+bun run og        # 从页面拍下四张分享图和 apple-touch-icon（需要 Playwright 的 Chromium）
 ```
 
 ## 改内容时
 
-| 要改的                                                   | 位置                                                                                               |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 版本号、Stars、发布次数、起始年份、下载链接、Docker 命令 | `src/data/project.ts`。每项只写在这里一处；结束年份在构建时取当前年份。                            |
-| 文案                                                     | `messages/{en,zh-CN,zh-TW,ja}.json`。四个文件的 key 和 `{参数}` 必须一致，`bun run check` 会检查。 |
-| 演示用的作品（标题、作者、收藏数、图片）                 | `src/data/works.ts`，图片在 `src/assets/art/`，`focus` 决定裁切位置。                              |
-| 主题色                                                   | `src/theme/seeds.ts`，与 App 的 `SEED_COLORS` 保持一致。                                           |
-| 正式域名                                                 | `astro.config.ts` 里的 `SITE`，canonical、hreflang 和 sitemap 都从这里生成。                       |
+| 要改的                                                   | 位置                                                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 版本号、Stars、发布次数、起始年份、下载链接、Docker 命令 | `src/data/project.ts`。每项只写在这里一处；结束年份在构建时取当前年份。                                                                          |
+| 文案                                                     | `messages/{en,zh-CN,zh-TW,ja}.json`。四个文件的 key 和 `{参数}` 必须一致，`bun run check` 会检查。                                               |
+| 演示用的作品（标题、作者、收藏数、图片）                 | `src/data/works.ts`，图片在 `src/assets/art/`，`focus` 决定裁切位置。                                                                            |
+| 主题色                                                   | `src/theme/seeds.ts`，与 App 的 `SEED_COLORS` 保持一致。                                                                                         |
+| 正式域名                                                 | `astro.config.ts` 里的 `SITE`（`https://biu.tls.moe`），canonical、hreflang、sitemap、分享图地址、JSON-LD、robots.txt 和 llms.txt 都从这里生成。 |
+| 分享图（og:image）                                       | `src/pages/og/` 画面，`bun run og` 拍成 `src/assets/og/*.jpg`。改了标语或首屏截图后重新运行并提交。                                              |
 
 首屏截图、外观设置、主题色名称等处的文案沿用了 App 的 key 和译文（key 与 App 同名）。修改这些文案时，请同时修改 App。
 
@@ -35,7 +37,10 @@ bun run check     # Biome 格式化与检查，并核对四种语言的文案是
 
 ```
 src/
-  pages/            [...locale].astro 生成四个语言的首页，404.astro 对应所有不存在的地址
+  pages/            [...locale].astro 生成四个语言的首页，404.astro 对应所有不存在的地址；
+                    robots.txt.ts、llms.txt.ts 在构建时生成；og/ 是分享图的画面，只在开发服务器上存在
+  seo/              JSON-LD（WebSite、SoftwareApplication、作者、FAQ）
+  data/             project.ts 是项目事实；facts.ts 是功能和问答列表，页面、JSON-LD、llms.txt 共用
   layouts/Base.astro  <head>：SEO 标签、字体、主题 CSS，以及首帧前执行的主题脚本
   components/       各区块；features/ 是功能演示，shot/ 是首屏的 App 截图
   theme/            七个 seed 色；schemes.ts 在构建时用 App 同款算法生成全部配色
@@ -69,4 +74,17 @@ src/
 | 构建命令 | `bun run build` |
 | 输出目录 | `dist`          |
 
-`public/_headers` 为带哈希的 `/_astro/*` 资源设置了长期缓存。不存在的地址会返回 `404.html`，状态码为 404。
+`public/_headers` 为带哈希的 `/_astro/*` 资源设置了长期缓存，并让 `*.pages.dev` 的地址不被收录。不存在的地址会返回 `404.html`，状态码为 404。`public/_redirects` 把旧 docsify 站的文件地址转到首页；旧的 `#/lib/dl` 链接由 `Base.astro` 转到 `#download`。
+
+### SEO / GEO
+
+- 每个语言的首页有 canonical、hreflang、Open Graph（每种语言一张分享图）和 JSON-LD；`<title>` 写品类词，`og:title` 用标语。
+- `robots.txt` 放行所有爬虫，包括 AI 爬虫；`/llms.txt` 是给语言模型读的英文简介，内容取自页面文案。
+- JSON-LD 不写评分：GitHub Stars 不是评分。
+
+上线时在后台手动完成：
+
+1. Cloudflare（作用于 `tls.moe` 整个 zone）：在 AI Crawl Control 里关掉「Block AI bots」和「Managed robots.txt」，否则 AI 爬虫会被拦下，robots.txt 也会被改写；确认 Bot Fight Mode 不拦 Googlebot、Bingbot；打开 Crawler Hints（自动发 IndexNow）。
+2. Google Search Console：验证 `biu.tls.moe`，提交 `https://biu.tls.moe/sitemap-index.xml`。
+3. Bing Webmaster Tools：从 Search Console 导入。ChatGPT 搜索和 Copilot 都用 Bing 的索引。
+4. 上线后用 Rich Results Test、Facebook Sharing Debugger 检查四个首页。

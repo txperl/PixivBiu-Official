@@ -4,7 +4,7 @@ import { defineConfig } from "astro/config";
 import { LOCALES } from "./src/i18n/locales";
 
 // The site's public origin: canonical links, hreflang alternates and the sitemap are absolute.
-const SITE = "https://pixivbiu.example.com";
+const SITE = "https://biu.tls.moe";
 
 export default defineConfig({
     // Its badge would sit over the footer while the page is being reviewed.

@@ -86,7 +86,7 @@ const AUTHORS = [
                 <b>{m.user_followed_authors_title({}, L)}</b>
                 <span class="ghost">{m.common_view({}, L)}</span>
             </div>
-            <ul class="body">
+            <ul class="body authors">
                 {
                     AUTHORS.map((a) => (
                         <li class="author">
@@ -258,10 +258,18 @@ const AUTHORS = [
     }
 
     /* Followed authors */
+    /* One set of columns for every row, so the thumbnails line up however long each row's time is. */
+    .authors {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-content: start;
+        column-gap: calc(var(--u) * 12);
+    }
     .author {
-        display: flex;
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
         align-items: center;
-        gap: calc(var(--u) * 12);
         padding: calc(var(--u) * 10) calc(var(--u) * 18);
     }
     .who {

@@ -31,7 +31,7 @@ Run it again, and commit the pictures, after changing the tagline or the opening
 
 ## Pictures
 
-Every work has a generated picture of its own, drawn from its slot in `art/brief.json` (its key, its artist's style and its subject). The cards cut them square from the middle, as the App does. Don't add real Pixiv works: their artists hold the copyright.
+Every work has a generated picture of its own, drawn from its slot in `art/brief.json` (its key, its artist's style or a style of its own, and its subject). The cards cut them square from the middle, as the App does. Don't add real Pixiv works: their artists hold the copyright.
 
 ```sh
 bun run art:gen                     # draw the missing pictures into art/gpt/ (Codex CLI, GPT 6.3 Astra)

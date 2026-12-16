@@ -1,5 +1,5 @@
 {
-    "about": "The demo works' pictures, one per slot, each drawn from the common text, its artist's style and its subject. `bun run art:gen` draws them into art/gpt/, `bun run art` puts them into src/assets/art/.",
+    "about": "The demo works' pictures, one per slot, each drawn from the common text, its artist's style (or its own) and its subject. `bun run art:gen` draws them into art/gpt/, `bun run art` puts them into src/assets/art/.",
     "common": "A Japanese anime-style illustration of the kind posted on Pixiv, by a skilled human illustrator with a style of their own. Mood: bright, sunny, uplifting and happy: daylight or warm light, clear fresh colours. It must look hand-made, not generated: matte, softly rendered, restrained detail. Draw hair as a few simple shapes and clumps, never hundreds of fine strands; no over-sharpened edges, micro-detail or texture noise; at most one simple catchlight in the eyes, no glossy highlights. Give the face exactly the expression described, not a generic open-mouthed smile, and vary the framing as described. Original characters and places only: no existing characters, franchises, brands or logos. No text anywhere: no letters, signatures, watermarks, captions or words in speech bubbles. All ages and wholesome: characters fully and normally clothed, nothing suggestive. One finished full-bleed picture: no border, frame, mock-up or UI. Keep the main subject near the centre, so a square centre crop still reads well.",
     "artists": {
         "minato": "Soft flat anime colours with gentle two-tone shading, thin warm-brown line art, hair as a few simple clumps, a matte finish with a faint paper texture, an airy light palette.",
@@ -14,55 +14,55 @@
             "key": "minato-1",
             "artist": "minato",
             "aspect": "2:3",
-            "subject": "Waist-up, her face just above the middle of the picture: a high-school girl in a navy blazer leans her arms on the rooftop fence of her school in golden late-afternoon light, turned three-quarters toward us, eyes half-closed in the breeze with a calm, contented half-smile, the bright town and sky beyond."
+            "subject": "An ordinary, unposed moment on his school's rooftop after class, in golden late-afternoon light: a high-school boy in a white summer shirt sits on the floor with his back against the fence, his school bag beside him, biting into a big melon bread with his cheeks full, glancing sideways at a sparrow that has landed on his bag and is eyeing the crumbs. A little funny, not cool or posed. The town and a glowing sky beyond; his face near the middle of the picture.",
+            "style": "Thick painterly digital painting (厚塗り): broad visible brush strokes, colour laid in with little or no line art, rich warm light and soft edges, a painterly background; confident and loose, not polished or glossy."
         },
         {
             "key": "minato-2",
             "artist": "minato",
-            "aspect": "2:3",
-            "ref": "minato-1",
-            "subject": "A girl in a white summer uniform speeds on a bicycle down a steep seaside slope, legs off the pedals, eyes squeezed shut and mouth wide open in a shout of joy, the blue sea and big cumulus clouds ahead."
+            "aspect": "3:2",
+            "subject": "A young woman with a short bob, a striped shirt and sunglasses pushed up on her head drives a small white convertible along a coastal road on a bright summer day, one hand on the wheel, laughing, her hair blowing; palm trees, the sea and a clear sky behind.",
+            "style": "Retro late-1980s anime cel style, like a city-pop record sleeve: hand-painted cels over a painted background, thin slightly uneven lines, hard cel shadows, a soft pastel palette of pink, teal and cream, a little film grain."
         },
         {
             "key": "minato-3",
             "artist": "minato",
             "aspect": "2:3",
-            "ref": "minato-1",
             "subject": "Two school friends on a bench under blooming cherry trees in spring sunshine: one pouts with her cheeks full of food while the other, grinning mischievously, steals a fried egg from her bento with chopsticks; petals drifting."
         },
         {
             "key": "minato-4",
             "artist": "minato",
             "aspect": "2:3",
-            "ref": "minato-1",
+            "ref": "minato-3",
             "subject": "Seen in profile from the side: a girl in a dark blue yukata on a riverside bank looks up at colourful fireworks in quiet wonder, lips slightly parted, a paper fan in her hand, the river reflecting the lights."
         },
         {
             "key": "minato-5",
             "artist": "minato",
-            "aspect": "2:3",
-            "ref": "minato-1",
-            "subject": "On a sunny Sunday morning a sleepy girl in pyjamas with messy bed hair yawns widely and stretches by the open window of her bedroom, one eye still shut, a cat on the sill watching her, curtains blowing."
+            "aspect": "1:1",
+            "subject": "On a sunny Sunday morning a chibi boy in pyjamas and an apron flips a pancake high in the air in a bright little kitchen, his tongue poking out in concentration; a cat on the counter watches the pancake, plates and a jug of milk around.",
+            "style": "Cute chibi (SD) style, about two and a half heads tall: thick soft coloured outlines, flat bright colours with a single soft shadow, rounded simple shapes, like a sticker; tidy and cheerful."
         },
         {
             "key": "minato-6",
             "artist": "minato",
             "aspect": "2:3",
-            "ref": "minato-1",
+            "ref": "minato-3",
             "subject": "A black-and-white manga page in this artist's line style, four or five panels with screentones: after a summer shower a girl and a boy step out from under a small country station's roof; in one panel she gasps in surprise and points, in the last both look at a rainbow over the rice fields, he glancing shyly at her. No speech bubbles, no sound effects and no text."
         },
         {
             "key": "minato-7",
             "artist": "minato",
             "aspect": "3:2",
-            "ref": "minato-1",
+            "ref": "minato-3",
             "subject": "Background art with no people: a small unmanned country train station on a clear summer afternoon, an empty platform with a bench and a single track running toward the bright sea, power lines against a blue sky with tall clouds."
         },
         {
             "key": "minato-8",
             "artist": "minato",
             "aspect": "2:3",
-            "ref": "minato-1",
+            "ref": "minato-3",
             "subject": "A girl in a knitted sweater dozes peacefully in an armchair by a frosted window, eyes closed, a sleeping cat curled in her lap, snow falling outside in soft daylight, a mug of cocoa beside her."
         },
         {
@@ -70,6 +70,13 @@
             "artist": "haru",
             "aspect": "2:3",
             "subject": "A girl in a white sundress stands in a sunflower field under a clear summer sky, glancing back over her shoulder with a shy, gentle smile, holding her straw hat against the breeze."
+        },
+        {
+            "key": "haru-2",
+            "artist": "haru",
+            "aspect": "2:3",
+            "ref": "haru",
+            "subject": "Landscape with no people: a narrow country road winds through a wide sunflower field toward a small farmhouse with a red tin roof and a single tall tree, under a clear summer sky with tall white clouds, distant green hills."
         },
         {
             "key": "kurokawa",

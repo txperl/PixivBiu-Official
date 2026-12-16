@@ -59,8 +59,8 @@ export const WORKS: Work[] = [
         id: 124517655,
         title: "ひまわりと白いワンピース",
         artist: A.haru,
-        bookmarks: 12840,
-        views: 146200,
+        bookmarks: 5480,
+        views: 58700,
         age: 5 * 60,
         pages: 1,
         key: "haru",
@@ -109,11 +109,11 @@ export const WORKS: Work[] = [
     },
 ];
 
-// Seven more, all by the artist the author scene visits.
+// Eight more: seven by the artist the author scene visits, and a landscape by haru.
 const MORE_WORKS: Work[] = [
     {
         id: 124519532,
-        title: "夏の坂道",
+        title: "海沿いドライブ",
         artist: A.minato,
         bookmarks: 4180,
         views: 48900,
@@ -183,6 +183,16 @@ const MORE_WORKS: Work[] = [
         age: 12 * 24 * 60,
         pages: 1,
         key: "minato-8",
+    },
+    {
+        id: 124518096,
+        title: "ひまわり畑",
+        artist: A.haru,
+        bookmarks: 12840,
+        views: 146200,
+        age: 2 * 24 * 60,
+        pages: 1,
+        key: "haru-2",
     },
 ];
 

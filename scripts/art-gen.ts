@@ -24,6 +24,8 @@ interface Slot {
     artist: string;
     aspect: "2:3" | "3:2" | "1:1";
     subject: string;
+    // A style of its own, in place of its artist's.
+    style?: string;
     // Another work by the same artist, for its style; or the first page of this same work.
     ref?: string;
     pageOf?: string;
@@ -92,7 +94,7 @@ function prompt(slot: Slot, ref?: string): string {
         "",
         `Picture (${shape}): ${slot.subject}`,
         "",
-        `Art style: ${brief.artists[slot.artist]}`,
+        `Art style: ${slot.style ?? brief.artists[slot.artist]}`,
         "",
         brief.common,
         ...(refNote ? ["", refNote] : []),

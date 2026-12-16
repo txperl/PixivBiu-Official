@@ -32,7 +32,7 @@ const works = [marked, 124517980, 124519532, 124516254, 124519870, 124513442, 12
     .map(byId)
     .map((w) => (w.id === marked ? { ...w, liked: true } : w));
 // The tag editor's choices: the account's own tags, then the work's.
-const TAGS = ["お気に入り", "背景資料", "塗り参考", "オリジナル", "女の子", "制服", "屋上", "夕焼け", "青春"];
+const TAGS = ["お気に入り", "背景資料", "塗り参考", "オリジナル", "男の子", "制服", "屋上", "夕焼け", "青春"];
 ---
 
 <Scene name="author">
@@ -49,7 +49,7 @@ const TAGS = ["お気に入り", "背景資料", "塗り参考", "オリジナ�
             id={author.id}
             name={author.name}
             account={author.account}
-            bio={"女の子と空の色を描いています。\nお仕事のご依頼はメールまで。"}
+            bio={"季節と空の色を描いています。\nお仕事のご依頼はメールまで。"}
             premium
             followed
             stats={[works.length, 1, 214, 3240]}

@@ -1,6 +1,7 @@
 ---
 import { WORKS } from "../../data/works";
 import { m } from "../../paraglide/messages.js";
+import Art from "../shot/parts/Art.astro";
 import Cell from "../ui/Cell.astro";
 
 const L = { locale: Astro.locals.locale };
@@ -25,7 +26,7 @@ const status = (pct: number) =>
                 items.map((w, i) => (
                     <div class="row">
                         <span class="thumb">
-                            <img src={w.thumb.src} alt="" width="34" height="34" loading="lazy" />
+                            <Art work={w} width={34} />
                         </span>
                         <div class="name">
                             <b lang="ja">{w.title}</b>

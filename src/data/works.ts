@@ -1,18 +1,13 @@
-// The demos' artworks: six generated landscapes, no real Pixiv work. A card shows a square cut of a
-// 16:9 picture, so one picture gives two works: `focus` is where the cut sits, 0 (left) to 100 (right).
-// Titles and artist names are Japanese on every page, as they are on Pixiv.
-import art1 from "../assets/art/art-1.jpg";
-import art1s from "../assets/art/art-1-s.jpg";
-import art2 from "../assets/art/art-2.jpg";
-import art2s from "../assets/art/art-2-s.jpg";
-import art3 from "../assets/art/art-3.jpg";
-import art3s from "../assets/art/art-3-s.jpg";
-import art4 from "../assets/art/art-4.jpg";
-import art4s from "../assets/art/art-4-s.jpg";
-import art5 from "../assets/art/art-5.jpg";
-import art5s from "../assets/art/art-5-s.jpg";
-import art6 from "../assets/art/art-6.jpg";
-import art6s from "../assets/art/art-6-s.jpg";
+// The demos' works: made up, each with a generated picture of its own, src/assets/art/<key>.jpg (the
+// slot of that key in art/brief.json; `bun run art:gen`, then `bun run art`). Titles and artist names
+// are Japanese on every page, as they are on Pixiv.
+const PICTURES = import.meta.glob<ImageMetadata>("../assets/art/*.jpg", { eager: true, import: "default" });
+
+export function picture(key: string): ImageMetadata {
+    const p = PICTURES[`../assets/art/${key}.jpg`];
+    if (!p) throw new Error(`No picture ${key}`);
+    return p;
+}
 
 export interface Artist {
     id: number;
@@ -29,10 +24,8 @@ export interface Work {
     // How long ago it was posted, in minutes; newest first is the "latest" order.
     age: number;
     pages: number;
-    // The picture, and a small one for the demos' list rows.
-    art: ImageMetadata;
-    thumb: ImageMetadata;
-    focus: number;
+    // Its picture (the first page's).
+    key: string;
     liked?: boolean;
     // A manga rather than an illustration; a work Pixiv marks as AI-generated (the search demo drops it).
     manga?: boolean;
@@ -54,168 +47,142 @@ const A = ARTISTS;
 export const WORKS: Work[] = [
     {
         id: 124518302,
-        title: "真夜中の湾岸橋と月影",
+        title: "放課後、屋上で",
         artist: A.minato,
         bookmarks: 6420,
         views: 71200,
         age: 40,
         pages: 3,
-        art: art1,
-        thumb: art1s,
-        focus: 30,
+        key: "minato-1",
     },
     {
         id: 124517655,
-        title: "海辺を走る最終列車",
+        title: "ひまわりと白いワンピース",
         artist: A.haru,
         bookmarks: 12840,
         views: 146200,
         age: 5 * 60,
         pages: 1,
-        art: art2,
-        thumb: art2s,
-        focus: 18,
+        key: "haru",
     },
     {
         id: 124518840,
-        title: "雨上がりの木屋町路地",
+        title: "全力スパイク",
         artist: A.kurokawa,
         bookmarks: 9310,
         views: 84500,
         age: 2 * 60,
         pages: 2,
-        art: art3,
-        thumb: art3s,
-        focus: 50,
+        key: "kurokawa",
         manga: true,
         liked: true,
     },
     {
         id: 124519107,
-        title: "天文台の丘と天の川",
+        title: "夏の昼下がり",
         artist: A.sora,
         bookmarks: 3290,
         views: 52300,
         age: 12,
         pages: 1,
-        art: art4,
-        thumb: art4s,
-        focus: 88,
+        key: "sora",
     },
     {
         id: 124516913,
-        title: "夕暮れの屋上フェンス",
+        title: "風を切って",
         artist: A.kaede,
         bookmarks: 15600,
         views: 118400,
         age: 8 * 60,
         pages: 1,
-        art: art5,
-        thumb: art5s,
-        focus: 45,
+        key: "kaede",
     },
     {
         id: 124518421,
-        title: "蛍舞う石灯籠の参道",
+        title: "海辺の夏休み",
         artist: A.tsumugi,
         bookmarks: 7890,
         views: 97100,
         age: 60,
         pages: 4,
-        art: art6,
-        thumb: art6s,
-        focus: 85,
+        key: "tsumugi-1",
     },
 ];
 
-// Seven more for the screenshot's grids: the other cut of each picture, and one more of the alley.
+// Seven more, all by the artist the author scene visits.
 const MORE_WORKS: Work[] = [
     {
         id: 124519532,
-        title: "港町の灯り",
+        title: "夏の坂道",
         artist: A.minato,
         bookmarks: 4180,
         views: 48900,
         age: 3 * 60,
         pages: 1,
-        art: art1,
-        thumb: art1s,
-        focus: 100,
+        key: "minato-2",
     },
     {
         id: 124517980,
-        title: "星の海、静かな夜",
+        title: "桜の下でお昼ごはん",
         artist: A.minato,
         bookmarks: 8760,
         views: 90300,
         age: 26 * 60,
         pages: 2,
-        art: art2,
-        thumb: art2s,
-        focus: 100,
+        key: "minato-3",
         liked: true,
     },
     {
         id: 124516254,
-        title: "軒先の提灯",
+        title: "花火の夜",
         artist: A.minato,
         bookmarks: 2950,
         views: 31800,
         age: 50 * 60,
         pages: 1,
-        art: art3,
-        thumb: art3s,
-        focus: 0,
+        key: "minato-4",
     },
     {
         id: 124519870,
-        title: "天の川と入り江の町",
+        title: "日曜日の朝",
         artist: A.minato,
         bookmarks: 11320,
         views: 126700,
         age: 4 * 24 * 60,
         pages: 1,
-        art: art4,
-        thumb: art4s,
-        focus: 0,
+        key: "minato-5",
         ai: true,
     },
     {
         id: 124515601,
-        title: "夕凪の海",
+        title: "虹が出た",
         artist: A.minato,
         bookmarks: 5240,
         views: 60100,
         age: 6 * 24 * 60,
         pages: 3,
-        art: art5,
-        thumb: art5s,
-        focus: 100,
+        key: "minato-6",
         manga: true,
     },
     {
         id: 124514873,
-        title: "森の池と蛍",
+        title: "夏の無人駅",
         artist: A.minato,
         bookmarks: 7030,
         views: 77400,
         age: 9 * 24 * 60,
         pages: 1,
-        art: art6,
-        thumb: art6s,
-        focus: 0,
+        key: "minato-7",
     },
     {
         id: 124513442,
-        title: "雨の夜、帰り道",
+        title: "雪の日の窓辺",
         artist: A.minato,
         bookmarks: 3610,
         views: 40200,
         age: 12 * 24 * 60,
         pages: 1,
-        art: art3,
-        thumb: art3s,
-        focus: 100,
+        key: "minato-8",
     },
 ];
 

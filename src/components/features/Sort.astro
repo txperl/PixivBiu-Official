@@ -3,6 +3,7 @@ import { compact, WORKS } from "../../data/works";
 import { ago, number } from "../../i18n/format";
 import { split } from "../../i18n/split";
 import { m } from "../../paraglide/messages.js";
+import Art from "../shot/parts/Art.astro";
 import Cell from "../ui/Cell.astro";
 
 const { locale } = Astro.locals;
@@ -37,11 +38,11 @@ const status = split((i) => m.sort_status(i, L), ["by"]);
                     <div class="rank-row" data-id={w.id} data-b={w.bookmarks} data-v={w.views} data-d={w.age}>
                         <span class="rank-num" />
                         <span class="thumb">
-                            <img src={w.thumb.src} alt="" width="34" height="34" loading="lazy" />
+                            <Art work={w} width={34} />
                         </span>
                         <div class="rank-info">
                             <b lang="ja">{w.title}</b>
-                            <span lang="ja">{w.artist}</span>
+                            <span lang="ja">{w.artist.name}</span>
                         </div>
                         <div class="rank-stat">
                             <span data-k="b">

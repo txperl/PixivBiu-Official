@@ -13,8 +13,8 @@ import Avatar from "./Avatar.astro";
 
 interface Props {
     work: Work;
-    // Each page's cut of the work's picture.
-    pages: number[];
+    // Each page's picture, by its key.
+    pages: string[];
     page?: number;
     caption: string;
     tags: string[];
@@ -52,7 +52,7 @@ const FACTS = [
         </span>
         <div class="stage">
             <div class="canvas">
-                {pages.map((f, i) => <Art work={work} focus={f} class:list={["page", { on: i === page }]} />)}
+                {pages.map((key, i) => <Art work={work} page={key} width={480} class:list={["page", { on: i === page }]} />)}
                 <span class="counter">
                     {pages.map((_, i) => (
                         <span class:list={["n", { on: i === page }]}>{m.illust_page_counter({ current: i + 1, total: pages.length }, L)}</span>
@@ -60,7 +60,7 @@ const FACTS = [
                 </span>
             </div>
             <div class="strip">
-                {pages.map((f, i) => <span class:list={["thumb", { on: i === page }]} data-i={i}><Art work={work} focus={f} /></span>)}
+                {pages.map((key, i) => <span class:list={["thumb", { on: i === page }]} data-i={i}><Art work={work} page={key} width={64} /></span>)}
             </div>
         </div>
         <aside class="pane">

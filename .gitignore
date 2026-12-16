@@ -5,3 +5,6 @@ dist/
 src/paraglide/
 .DS_Store
 project.inlang/cache/
+
+# The demo works' pictures as drawn, before `bun run art` (see art/brief.json)
+art/*/

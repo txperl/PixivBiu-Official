@@ -7,7 +7,7 @@ Where each piece of content lives. Run `bun run check` after any change.
 | Version, stars, release count, first year, download links, Docker run | `src/data/project.ts`. The last year shown is the year of the build.                                   |
 | Copy                                                                  | `messages/{en,zh-CN,zh-TW,ja}.json`                                                                    |
 | Feature and FAQ lists (page, JSON-LD, llms.txt)                       | `src/data/facts.ts` picks the messages; the text itself is in `messages/`.                             |
-| Works in the demos (titles, artists, bookmarks, pictures)             | `src/data/works.ts`; pictures in `src/assets/art/`, cropped where `focus` says.                        |
+| Works in the demos (titles, artists, bookmarks, pictures)             | `src/data/works.ts`; pictures in `src/assets/art/<key>.jpg`, one a work (see below).                   |
 | Theme colours                                                         | `src/theme/seeds.ts`, kept the same as the App's `SEED_COLORS`.                                        |
 | Domain                                                                | `SITE` in `astro.config.ts`. Canonical links, hreflang, the sitemap, JSON-LD and robots.txt follow it. |
 | Share cards (og:image)                                                | `src/pages/og/`, then `bun run og` (see below).                                                        |
@@ -31,4 +31,12 @@ Run it again, and commit the pictures, after changing the tagline or the opening
 
 ## Pictures
 
-Every illustration is a generated landscape. Don't add real Pixiv works: their artists hold the copyright.
+Every work has a generated picture of its own, drawn from its slot in `art/brief.json` (its key, its artist's style and its subject). The cards cut them square from the middle, as the App does. Don't add real Pixiv works: their artists hold the copyright.
+
+```sh
+bun run art:gen                     # draw the missing pictures into art/gpt/ (Codex CLI, GPT 6.3 Astra)
+bun run art:gen --only sora --force # draw one again
+bun run art                         # art/gpt/ → src/assets/art/<key>.jpg, naming gaps
+```
+
+`art/gpt/` holds the pictures as drawn and is not committed; commit `src/assets/art/`.

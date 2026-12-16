@@ -29,8 +29,8 @@ const JOBS = [
     { work: w4, type: TYPE.illust, size: 6.1e6, minutes: 180 },
 ];
 const DONE = 24;
-// The feed's first page.
-const FEED = [w4, w2, w5, w6, ...[124517980, 124519532, 124514873, 124516254].map(byId)];
+// The feed's first page, mixed so that each row shows different styles side by side.
+const FEED = [w4, byId(124516254), w2, w3, w5, byId(124517980), w6, byId(124514873)];
 const facts = (j: (typeof JOBS)[number]) =>
     [
         j.type,
@@ -69,7 +69,7 @@ const AUTHORS = [
                 {
                     JOBS.map((j) => (
                         <li class="job">
-                            <Art work={j.work} class="thumb" />
+                            <Art work={j.work} class="thumb" width={48} />
                             <span class="job-text">
                                 <b lang="ja">{j.work.title}</b>
                                 <small>{facts(j)}</small>
@@ -98,7 +98,7 @@ const AUTHORS = [
                             <span class="thumbs">
                                 {[0, 1, 2].map((i) => {
                                     const w = a.works[i];
-                                    return w ? <Art work={w} class="mini" /> : <i class="mini empty" />;
+                                    return w ? <Art work={w} class="mini" width={32} /> : <i class="mini empty" />;
                                 })}
                             </span>
                             <span class="when">

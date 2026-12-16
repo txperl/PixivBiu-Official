@@ -1,0 +1,120 @@
+{
+    "about": "The demo works' pictures, one per slot, each drawn from the common text, its artist's style and its subject. `bun run art:gen` draws them into art/gpt/, `bun run art` puts them into src/assets/art/.",
+    "common": "A Japanese anime-style illustration of the kind posted on Pixiv, by a skilled human illustrator with a style of their own. Mood: bright, sunny, uplifting and happy: daylight or warm light, clear fresh colours. It must look hand-made, not generated: matte, softly rendered, restrained detail. Draw hair as a few simple shapes and clumps, never hundreds of fine strands; no over-sharpened edges, micro-detail or texture noise; at most one simple catchlight in the eyes, no glossy highlights. Give the face exactly the expression described, not a generic open-mouthed smile, and vary the framing as described. Original characters and places only: no existing characters, franchises, brands or logos. No text anywhere: no letters, signatures, watermarks, captions or words in speech bubbles. All ages and wholesome: characters fully and normally clothed, nothing suggestive. One finished full-bleed picture: no border, frame, mock-up or UI. Keep the main subject near the centre, so a square centre crop still reads well.",
+    "artists": {
+        "minato": "Soft flat anime colours with gentle two-tone shading, thin warm-brown line art, hair as a few simple clumps, a matte finish with a faint paper texture, an airy light palette.",
+        "haru": "Loose transparent watercolour with soft bleeding edges, unfinished pencil lines left visible and white paper showing through; simple, sketchy, airy.",
+        "kurokawa": "Classic hand-inked shonen manga page in black and white: bold brush lines with varying weight, screentones and rough energetic hatching, dynamic panel layout; inked by hand, not clean digital vector lines. No speech bubbles, no sound effects and no text.",
+        "sora": "Atmospheric Japanese pixel art (ドット絵), a scene about 192×192 pixels scaled up with crisp square pixels: a detailed room or landscape with a small character in it, warm sunlight and soft shadows, a limited harmonious palette with hue-shifted shading, dithering used sparingly, clean deliberate pixel clusters; no anti-aliasing, no smooth gradients, no chibi big-head proportions.",
+        "kaede": "Hand-drawn coloured pencil over flat marker colour: clear, fresh summer colours with good contrast (a vivid blue sea and sky, a bright yellow shirt), soft pencil texture and visible strokes, warm paper showing through in places; lively and cheerful, but not loud.",
+        "tsumugi": "Light, airy slice-of-life illustration: clean confident lines, flat pastel colours with soft simple shading, plenty of light, like a page from a picture book."
+    },
+    "slots": [
+        {
+            "key": "minato-1",
+            "artist": "minato",
+            "aspect": "2:3",
+            "subject": "Waist-up, her face just above the middle of the picture: a high-school girl in a navy blazer leans her arms on the rooftop fence of her school in golden late-afternoon light, turned three-quarters toward us, eyes half-closed in the breeze with a calm, contented half-smile, the bright town and sky beyond."
+        },
+        {
+            "key": "minato-2",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "A girl in a white summer uniform speeds on a bicycle down a steep seaside slope, legs off the pedals, eyes squeezed shut and mouth wide open in a shout of joy, the blue sea and big cumulus clouds ahead."
+        },
+        {
+            "key": "minato-3",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "Two school friends on a bench under blooming cherry trees in spring sunshine: one pouts with her cheeks full of food while the other, grinning mischievously, steals a fried egg from her bento with chopsticks; petals drifting."
+        },
+        {
+            "key": "minato-4",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "Seen in profile from the side: a girl in a dark blue yukata on a riverside bank looks up at colourful fireworks in quiet wonder, lips slightly parted, a paper fan in her hand, the river reflecting the lights."
+        },
+        {
+            "key": "minato-5",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "On a sunny Sunday morning a sleepy girl in pyjamas with messy bed hair yawns widely and stretches by the open window of her bedroom, one eye still shut, a cat on the sill watching her, curtains blowing."
+        },
+        {
+            "key": "minato-6",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "A black-and-white manga page in this artist's line style, four or five panels with screentones: after a summer shower a girl and a boy step out from under a small country station's roof; in one panel she gasps in surprise and points, in the last both look at a rainbow over the rice fields, he glancing shyly at her. No speech bubbles, no sound effects and no text."
+        },
+        {
+            "key": "minato-7",
+            "artist": "minato",
+            "aspect": "3:2",
+            "ref": "minato-1",
+            "subject": "Background art with no people: a small unmanned country train station on a clear summer afternoon, an empty platform with a bench and a single track running toward the bright sea, power lines against a blue sky with tall clouds."
+        },
+        {
+            "key": "minato-8",
+            "artist": "minato",
+            "aspect": "2:3",
+            "ref": "minato-1",
+            "subject": "A girl in a knitted sweater dozes peacefully in an armchair by a frosted window, eyes closed, a sleeping cat curled in her lap, snow falling outside in soft daylight, a mug of cocoa beside her."
+        },
+        {
+            "key": "haru",
+            "artist": "haru",
+            "aspect": "2:3",
+            "subject": "A girl in a white sundress stands in a sunflower field under a clear summer sky, glancing back over her shoulder with a shy, gentle smile, holding her straw hat against the breeze."
+        },
+        {
+            "key": "kurokawa",
+            "artist": "kurokawa",
+            "aspect": "2:3",
+            "subject": "A sports manga page full of energy: a girls' volleyball match, a large panel of the team's ace leaping for a spike with a fierce, determined face and gritted teeth, a teammate shouting encouragement and another diving for the ball in smaller panels, speed lines."
+        },
+        {
+            "key": "sora",
+            "artist": "sora",
+            "aspect": "1:1",
+            "subject": "A summer afternoon in a sunny tatami room: a girl lies on her stomach on the floor reading a manga, kicking her feet and smiling, an electric fan turning beside her, a glass wind chime in the open window, slices of watermelon on a tray, blue sky and tall white clouds outside."
+        },
+        {
+            "key": "kaede",
+            "artist": "kaede",
+            "aspect": "3:2",
+            "subject": "A young woman with short hair glides on a skateboard along a quiet seaside road on a breezy summer morning, arms loosely out, smiling softly to herself, the sea and a pale blue sky behind her."
+        },
+        {
+            "key": "tsumugi-1",
+            "artist": "tsumugi",
+            "aspect": "2:3",
+            "subject": "Page 1 of 4. A girl with a short bob, a straw hat and a light blue summer dress waits at a small seaside bus stop on a bright summer morning, smiling, the sea sparkling behind her."
+        },
+        {
+            "key": "tsumugi-2",
+            "artist": "tsumugi",
+            "aspect": "2:3",
+            "pageOf": "tsumugi-1",
+            "subject": "Page 2 of 4. The same girl, same hat and dress, eats strawberry shaved ice on the bench of a little seaside shop and laughs, wind chimes hanging above her."
+        },
+        {
+            "key": "tsumugi-3",
+            "artist": "tsumugi",
+            "aspect": "2:3",
+            "pageOf": "tsumugi-1",
+            "subject": "Page 3 of 4. The same girl, same dress, runs barefoot along the shoreline, splashing through the waves and holding her straw hat on with one hand."
+        },
+        {
+            "key": "tsumugi-4",
+            "artist": "tsumugi",
+            "aspect": "2:3",
+            "pageOf": "tsumugi-1",
+            "subject": "Page 4 of 4. The same girl, same hat and dress, waves happily from the open window of a country bus in the golden late-afternoon light, the sea behind."
+        }
+    ]
+}

@@ -29,7 +29,8 @@ src/
   i18n/               the languages and formatting helpers
   styles/             global styles: tokens, base, controls, motion
 messages/             the copy, one JSON file per language
-scripts/              check-messages.ts (copy check) and og.ts (share cards)
+scripts/              check-messages.ts (copy check), og.ts (share cards), art-gen.ts and art.ts (demo pictures)
+art/                  brief.json: what each demo picture shows
 ```
 
 ## Principles

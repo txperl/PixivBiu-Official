@@ -1,7 +1,7 @@
 ---
 // PixivBiu's UserCard (features/search/components/user-card.tsx), a user search's result: the avatar
 // and name (a link, underlined under the pointer: [data-hover] on .name), the follow button, and three
-// slots for their latest works (one cut of each picture), a muted tile where there is none.
+// slots for their latest works, a muted tile where there is none.
 import { ALL_WORKS, type Artist } from "../../../data/works";
 import Art from "./Art.astro";
 import Avatar from "./Avatar.astro";
@@ -15,7 +15,6 @@ const { user, followed = false } = Astro.props;
 const SLOTS = 3;
 const works = ALL_WORKS.filter((w) => w.artist.id === user.id)
     .sort((a, b) => a.age - b.age)
-    .filter((w, i, all) => all.findIndex((x) => x.art === w.art) === i)
     .slice(0, SLOTS);
 ---
 
@@ -29,7 +28,7 @@ const works = ALL_WORKS.filter((w) => w.artist.id === user.id)
         <FollowButton followed={followed} />
     </div>
     <div class="thumbs">
-        {Array.from({ length: SLOTS }, (_, i) => (works[i] ? <Art work={works[i]} class="tile" /> : <i class="tile empty" />))}
+        {Array.from({ length: SLOTS }, (_, i) => (works[i] ? <Art work={works[i]} class="tile" width={96} /> : <i class="tile empty" />))}
     </div>
 </div>
 

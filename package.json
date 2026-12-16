@@ -16,6 +16,8 @@
         "check": "biome check --write . && bun run scripts/check-messages.ts",
         "lint": "biome check .",
         "og": "bun run scripts/og.ts",
+        "art": "bun run scripts/art.ts",
+        "art:gen": "bun run scripts/art-gen.ts",
         "ci": "biome ci . && bun run scripts/check-messages.ts && bun run build"
     },
     "dependencies": {

@@ -26,19 +26,18 @@ const USERS = [
     { user: ARTISTS.sora, followed: true },
     { user: ARTISTS.tsumugi, followed: false },
 ];
-// Their illustrations, ordered so two cuts of one picture never sit side by side; the first is the
-// one bookmarked.
+// Their illustrations; the first is the one bookmarked.
 const marked = 124518302;
 const works = [marked, 124517980, 124519532, 124516254, 124519870, 124513442, 124514873]
     .map(byId)
     .map((w) => (w.id === marked ? { ...w, liked: true } : w));
 // The tag editor's choices: the account's own tags, then the work's.
-const TAGS = ["夜景", "背景資料", "お気に入り", "風景", "オリジナル", "港町", "提灯", "夜の街", "雨"];
+const TAGS = ["お気に入り", "背景資料", "塗り参考", "オリジナル", "女の子", "制服", "屋上", "夕焼け", "青春"];
 ---
 
 <Scene name="author">
     <Page nav="search" away>
-        <SearchBar value="夜景" />
+        <SearchBar value="オリジナル" />
         <Tabs items={[m.search_results_tab_illust({}, L), m.search_results_tab_user({}, L)]} active={1} />
         <div class="body" data-tab="users">
             <div data-key="works"><Grid works={found} /></div>
@@ -50,7 +49,7 @@ const TAGS = ["夜景", "背景資料", "お気に入り", "風景", "オリジ�
             id={author.id}
             name={author.name}
             account={author.account}
-            bio={"夜の街と海を描いています。\nお仕事のご依頼はメールまで。"}
+            bio={"女の子と空の色を描いています。\nお仕事のご依頼はメールまで。"}
             premium
             followed
             stats={[works.length, 1, 214, 3240]}

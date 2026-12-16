@@ -15,7 +15,7 @@ const { value = "" } = Astro.props;
     <span class="box">
         <span class="icon"><AppIcon name="search" size={20} /></span>
         <span class="text">
-            <span class="typed" lang="ja" data-typed>{value}</span><span class="hint">{m.search_bar_placeholder({}, { locale: Astro.locals.locale })}</span>
+            <span class="typed" data-typed>{value}</span><span class="hint">{m.search_bar_placeholder({}, { locale: Astro.locals.locale })}</span>
         </span>
     </span>
     <slot />

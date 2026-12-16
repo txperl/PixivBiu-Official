@@ -37,7 +37,7 @@ const TAGS = ["お気に入り", "背景資料", "塗り参考", "オリジナ�
 
 <Scene name="author">
     <Page nav="search" away>
-        <SearchBar value="オリジナル" />
+        <SearchBar value={m.shot_search_keyword({}, L)} />
         <Tabs items={[m.search_results_tab_illust({}, L), m.search_results_tab_user({}, L)]} active={1} />
         <div class="body" data-tab="users">
             <div data-key="works"><Grid works={found} /></div>

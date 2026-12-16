@@ -28,7 +28,7 @@ const COUNTS = [96, 81];
 <Scene name="search">
     <Home />
     <Page nav="search">
-        <SearchBar value="オリジナル" />
+        <SearchBar value={m.shot_search_keyword({}, L)} />
         <Tabs items={[m.search_results_tab_illust({}, L), m.search_results_tab_user({}, L)]}>
             <Filtered count={COUNTS[1] ?? 0} />
         </Tabs>

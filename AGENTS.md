@@ -11,6 +11,7 @@ Keep this file short. Detailed explanations belong in `docs/`. Write each prose 
 | Subject                               | Authority                                                                                                            |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Project facts (version, links, years) | [src/data/project.ts](src/data/project.ts); version, stars and releases live from GitHub at build time               |
+| Download links                        | [src/data/downloads.ts](src/data/downloads.ts), from the App's latest release                                        |
 | Copy, every language                  | [messages/](messages), checked by [scripts/check-messages.ts](scripts/check-messages.ts)                             |
 | Feature and FAQ lists                 | [src/data/facts.ts](src/data/facts.ts)                                                                               |
 | Languages and their URLs              | [src/i18n/locales.ts](src/i18n/locales.ts)                                                                           |

@@ -1,6 +1,7 @@
 ---
-// One cell of the feature matrix: a heading, a line of text, and the demo hung 32px below, so the
-// demos of a row share their top and bottom edges. A row's cells are the same height, so they reveal together.
+// One cell of the feature matrix: a heading, its text, and the demo hung 36px below. The three sit on rows
+// the cells beside it share (subgrid), so however the texts wrap, a row's demos share their top and bottom
+// edges. A row's cells are the same height, so they reveal together.
 interface Props {
     span: "half" | "third";
     edge?: "l" | "r";
@@ -23,25 +24,27 @@ const { span, edge, sep = false, title, desc } = Astro.props;
     .cell {
         position: relative;
         border-bottom: 1px solid var(--hairline);
-        padding: 48px 44px;
-        display: flex;
-        flex-direction: column;
+        padding: 56px 44px;
+        grid-row: span 3;
+        display: grid;
+        grid-template-rows: subgrid;
     }
     .sep {
         border-left: 1px solid var(--hairline);
     }
     .inner {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+        grid-row: span 3;
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
     }
     .half {
         grid-column: span 3;
     }
     .third {
         grid-column: span 2;
-        padding-top: 42px;
-        padding-bottom: 44px;
+        padding-top: 48px;
+        padding-bottom: 52px;
     }
     .edge-l {
         padding-left: var(--pad);
@@ -58,21 +61,17 @@ const { span, edge, sep = false, title, desc } = Astro.props;
     }
     p {
         margin: 8px 0 0;
-        max-width: 38ch;
-        min-height: calc(1.78em * 2);
         font-size: 14px;
         line-height: 1.78;
         color: var(--muted-foreground);
     }
     .third p {
-        max-width: none;
         font-size: 13.5px;
     }
     .vis {
-        flex: 1;
         display: flex;
         flex-direction: column;
-        padding-top: 32px;
+        padding-top: 36px;
     }
     .cell:hover :global(.tray) {
         border-color: var(--hairline-strong);
@@ -90,9 +89,6 @@ const { span, edge, sep = false, title, desc } = Astro.props;
         }
         .sep {
             border-left: none;
-        }
-        p {
-            min-height: 0;
         }
     }
 </style>

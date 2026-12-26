@@ -12,7 +12,7 @@ How the site is put together, and the rules that keep it simple. Paths such as `
 | `/ja/`    | 日本語   |
 
 - `src/pages/[...locale].astro` makes the four home pages from `LOCALES` in `src/i18n/locales.ts`.
-- `/` picks the visitor's language before the first paint (`components/LocaleRedirect.astro`). A language picked in a language menu, the language demo or the 404 is saved under the App's key `PARAGLIDE_LOCALE` and wins. Otherwise the first of `navigator.languages` decides, by the App's rule (`NAVIGATOR_MATCH` in `src/i18n/locales.ts`), with English as the fallback. The redirect keeps `?query` and `#anchor` and replaces the history entry. Without JavaScript `/` stays English.
+- `/` picks the visitor's language before the first paint (`components/LocaleRedirect.astro`). A language picked in a language menu or the 404 is saved under the App's key `PARAGLIDE_LOCALE` and wins. Otherwise the first of `navigator.languages` decides, by the App's rule (`NAVIGATOR_MATCH` in `src/i18n/locales.ts`), with English as the fallback. The redirect keeps `?query` and `#anchor` and replaces the history entry. Without JavaScript `/` stays English.
 - `/zh-cn/`, `/zh-tw/`, `/ja/` and the 404 never redirect: they are what links and search results point at, and crawlers see every page as linked.
 - The language menus in the top bar and the footer switch pages and keep the current `#anchor`.
 - `src/pages/404.astro` is one page for every missing address. It can't know the visitor's language, so it offers all four home pages.
@@ -46,7 +46,7 @@ art/                  brief.json: what each demo picture shows
 
 The App redrawn in HTML on a 1280×800 grid; `--u` is one unit of the grid. Sizes come from the App's source, not by eye.
 
-- **Parts.** `Window.astro` is the App's shell (sidebar, activity bar). Each file in `parts/` is one App component: `Card` ← `illust-card.tsx`, `FilterPanel` ← `filter-panel.tsx`, `SelectionBar` ← `selection-action-bar.tsx`, `Viewer` ← `illust-viewer`, `TemplateDialog` ← `template-edit-dialog.tsx`, and so on.
+- **Parts.** `Window.astro` is the App's shell (sidebar, activity bar). Each file in `parts/` is one App component: `Card` ← `illust-card.tsx`, `FilterPanel` ← `filter-panel.tsx`, `SelectionBar` ← `selection-action-bar.tsx`, `Viewer` ← `illust-viewer`, `TemplateDialog` ← `template-edit-dialog.tsx`, `SchedulePanel` and `SourceMark` ← `features/schedules/components/`, and so on. The Bento's schedule demo reuses `SourceMark` and `Switch`, setting `--u` to its own size.
 - **Scenes.** `scenes/` holds Search, Rankings, Authors, Schedules and Settings. A scene can have two pages (two `Page`s in a `Scene`, the one left marked `away`); Search starts from Home. The sidebar's highlight follows `data-nav` on `.screen`.
 - **The pointer.** As each scene comes in, a virtual pointer acts out a flow. What it taps is what matters, and it hides while the mouse is over the screenshot.
     - Search: type a keyword and search, open the filter panel, sort by most bookmarked, exclude AI works, open a work and download it.

@@ -105,14 +105,5 @@ export function mountReveal(): void {
         },
         { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
     );
-    const root = document.documentElement;
-    for (const el of $$("[data-reveal]")) {
-        // A page opened in place by a language switch has what is on screen there already.
-        if (root.dataset.landing !== undefined) {
-            const r = el.getBoundingClientRect();
-            if (r.bottom > 0 && r.top < innerHeight) el.classList.add("revealed");
-        }
-        io.observe(el);
-    }
-    delete root.dataset.landing;
+    for (const el of $$("[data-reveal]")) io.observe(el);
 }

@@ -15,7 +15,7 @@ const status = (pct: number) =>
     pct >= 100 ? m.batch_status_done({}, L) : pct > 0 ? `${pct}%` : m.batch_status_queued({}, L);
 ---
 
-<Cell span="half" edge="l" title={m.batch_title({}, L)} desc={m.batch_desc({}, L)}>
+<Cell span="half" edge="r" sep title={m.batch_title({}, L)} desc={m.batch_desc({}, L)}>
     <div class="tray" id="batchTray" data-total={TOTAL} data-start={START.join(",")}>
         <div class="tray-head">
             <span class="tray-meta" data-meta>{m.batch_selected({ count: TOTAL }, L)}</span>

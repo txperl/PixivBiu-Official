@@ -1,0 +1,120 @@
+---
+// Scheduled downloads as PixivBiu lists them (features/schedules): what each task draws from, how often it
+// runs, and its switch, which pauses it.
+import { ARTISTS } from "../../data/works";
+import { m } from "../../paraglide/messages.js";
+import { until } from "../shot/app";
+import SourceMark from "../shot/parts/SourceMark.astro";
+import Switch from "../shot/parts/Switch.astro";
+import Cell from "../ui/Cell.astro";
+
+const { locale } = Astro.locals;
+const L = { locale };
+const author = ARTISTS.minato;
+// `next` is the minutes to its next run, from the screenshot's fixed moment, 20:00 (shot/app.ts).
+const TASKS = [
+    { name: m.schedules_following({}, L), icon: "follow", every: m.schedules_every_hour({}, L), next: 24 },
+    {
+        name: `${m.ranking_period_week({}, L)} · ${m.schedules_top({ count: 50 }, L)}`,
+        icon: "rank",
+        every: m.schedules_every_day_at({ time: "03:00" }, L),
+        next: 7 * 60,
+    },
+    { name: author.name, icon: "user", artist: author, every: m.schedules_every_hours({ count: 6 }, L), next: 2 * 60 },
+] as const;
+---
+
+<Cell span="half" edge="l" title={m.schedule_title({}, L)} desc={m.schedule_desc({}, L)}>
+    <div class="tray" id="scheduleTray">
+        {
+            TASKS.map((t) => (
+                <div class="row">
+                    <span class="mark">
+                        <SourceMark icon={t.icon} artist={"artist" in t ? t.artist : undefined} />
+                    </span>
+                    <div class="task">
+                        <b lang={"artist" in t ? "ja" : undefined}>{t.name}</b>
+                        <span class="status" data-on={until(t.next, locale)} data-off={m.schedules_paused({}, L)}>
+                            {until(t.next, locale)}
+                        </span>
+                    </div>
+                    <span class="every">{t.every}</span>
+                    <button type="button" role="switch" aria-checked="true" aria-label={`${m.schedules_enabled({}, L)}: ${t.name}`}>
+                        <Switch />
+                    </button>
+                </div>
+            ))
+        }
+    </div>
+</Cell>
+
+<script>
+    import { $, $$, swapText } from "../../scripts/motion";
+
+    for (const row of $$("#scheduleTray .row")) {
+        const button = $("button", row);
+        const status = $(".status", row);
+        button.addEventListener("click", () => {
+            const on = button.getAttribute("aria-checked") !== "true";
+            button.setAttribute("aria-checked", String(on));
+            swapText(status, (on ? status.dataset.on : status.dataset.off) ?? "");
+        });
+    }
+</script>
+
+<style>
+    .row {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 66px;
+        border-top: 1px solid var(--hairline);
+    }
+    .row:first-child {
+        border-top: 0;
+    }
+    /* The App's parts are drawn in its grid's units: here one makes the 48-unit mark 38px wide, the switch
+       its own size. */
+    .mark {
+        --u: calc(38px / 48);
+        transition: opacity 150ms var(--ease-standard);
+    }
+    .row:has([aria-checked="false"]) .mark {
+        opacity: 0.5;
+    }
+    .task {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        justify-items: start;
+        gap: 2px;
+    }
+    b {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+    .status,
+    .every {
+        line-height: 1.5;
+        color: var(--muted-foreground);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .status {
+        font-size: 11.5px;
+    }
+    .every {
+        font-size: 12px;
+    }
+    button {
+        --u: 1px;
+        margin: -8px;
+        padding: 8px;
+        border: 0;
+        border-radius: 9999px;
+        background: none;
+        cursor: pointer;
+    }
+</style>

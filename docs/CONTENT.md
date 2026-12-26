@@ -2,16 +2,16 @@
 
 Where each piece of content lives. Run `bun run check` after any change.
 
-| What                                                                  | Where                                                                                                  |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Version, stars, release count, first year, download links, Docker run | `src/data/project.ts`; version, stars and releases from GitHub at build. Last year: the build's.       |
-| Download files (page, llms.txt)                                       | `src/data/downloads.ts` picks them from the App's latest release, read from GitHub at build.           |
-| Copy                                                                  | `messages/{en,zh-CN,zh-TW,ja}.json`                                                                    |
-| Feature and FAQ lists (page, JSON-LD, llms.txt)                       | `src/data/facts.ts` picks the messages; the text itself is in `messages/`.                             |
-| Works in the demos (titles, artists, bookmarks, pictures)             | `src/data/works.ts`; pictures in `src/assets/art/<key>.jpg`, one a work (see below).                   |
-| Theme colours                                                         | `src/theme/seeds.ts`, kept the same as the App's `SEED_COLORS`.                                        |
-| Domain                                                                | `SITE` in `astro.config.ts`. Canonical links, hreflang, the sitemap, JSON-LD and robots.txt follow it. |
-| Share cards (og:image)                                                | `src/pages/og/`, then `bun run og` (see below).                                                        |
+| What                                                                               | Where                                                                                                         |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Version and its date, stars, release count, first year, download links, Docker run | `src/data/project.ts`; version and its date, stars and releases from GitHub at build. Last year: the build's. |
+| Download files (page, llms.txt)                                                    | `src/data/downloads.ts` picks them from the App's latest release, read from GitHub at build.                  |
+| Copy                                                                               | `messages/{en,zh-CN,zh-TW,ja}.json`                                                                           |
+| Feature and FAQ lists (page, JSON-LD, llms.txt)                                    | `src/data/facts.ts` picks the messages; the text itself is in `messages/`.                                    |
+| Works in the demos (titles, artists, bookmarks, pictures)                          | `src/data/works.ts`; pictures in `src/assets/art/<key>.jpg`, one a work (see below).                          |
+| Theme colours                                                                      | `src/theme/seeds.ts`, kept the same as the App's `SEED_COLORS`.                                               |
+| Domain                                                                             | `SITE` in `astro.config.ts`. Canonical links, hreflang, the sitemap, JSON-LD and robots.txt follow it.        |
+| Share cards (og:image)                                                             | `src/pages/og/`, then `bun run og` (see below).                                                               |
 
 ## Copy and translations
 

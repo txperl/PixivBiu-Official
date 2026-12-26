@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
         "",
         `> ${m.meta_description({}, L)}`,
         "",
-        `- Latest version: ${PROJECT.version}`,
+        `- Latest version: [${PROJECT.version}](${LINKS.notes}), released ${PROJECT.released}`,
         `- License: ${PROJECT.license}, open source since ${PROJECT.firstYear}`,
         `- Author: ${PROJECT.author} (${LINKS.author})`,
         `- Desktop: ${lines(m.download_desktop_desc({}, L))}`,

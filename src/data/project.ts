@@ -4,16 +4,23 @@ import { repoFacts } from "./github";
 const REPO_NAME = "txperl/PixivBiu";
 const REPO = `https://github.com/${REPO_NAME}`;
 
-// Version, files, stars and releases come from GitHub at build time (data/github.ts). These are only what
-// a build without GitHub shows; bring them up to date now and then. It has no files, so its downloads lead
-// to the release's page.
-const live = await repoFacts(REPO_NAME, { version: "v3.3.0", files: [], stars: 1524, releases: 46 });
+// Version, its date, files, stars and releases come from GitHub at build time (data/github.ts). These are
+// only what a build without GitHub shows; bring them up to date now and then. It has no files, so its
+// downloads lead to the release's page.
+const live = await repoFacts(REPO_NAME, {
+    version: "v3.3.0",
+    released: "2026-12-26",
+    files: [],
+    stars: 1524,
+    releases: 46,
+});
 
 // Stars rounded down to a tenth of a thousand ("1.5k"), so the page never claims more than there are.
 const compact = (n: number) => (n < 1000 ? String(n) : `${Math.floor(n / 100) / 10}k`);
 
 export const PROJECT = {
     version: live.version,
+    released: live.released,
     stars: compact(live.stars),
     releases: live.releases,
     license: "MIT",
@@ -28,6 +35,8 @@ export const LINKS = {
     author: "https://github.com/txperl",
     releases: `${REPO}/releases`,
     latest: `${REPO}/releases/latest`,
+    // The latest release's own page, with its notes.
+    notes: `${REPO}/releases/tag/${live.version}`,
     docker: `${REPO}/blob/master/docs/DOCKER.md`,
 } as const;
 

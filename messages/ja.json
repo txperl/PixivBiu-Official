@@ -2,7 +2,7 @@
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "sort_label": "並べ替え",
     "meta_title": "PixivBiu — オープンソースの Pixiv ブラウザ＆ダウンローダー",
-    "meta_description": "PixivBiu は無料・オープンソースの Pixiv ブラウザ兼ダウンローダーです。複数ページを一度に検索、プレミアムなしで人気順に並べ替え、一括・定期ダウンロード、タグ付きブックマーク。デスクトップ版のほか、Docker でも動かせます。",
+    "meta_description": "PixivBiu は無料・オープンソースの Pixiv ブラウザ兼ダウンローダーです。プレミアムなしで人気順に並べ替え、一括ダウンロード。定期実行で新着作品も自動ダウンロード。デスクトップ版のほか、Docker でも動かせます。",
     "nav_features": "機能",
     "nav_download": "ダウンロード",
     "hero_tagline": "Pixiv をもっと快適に",

@@ -2,7 +2,7 @@
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "sort_label": "Sort by",
     "meta_title": "PixivBiu — Open-source Pixiv browser & downloader",
-    "meta_description": "PixivBiu is a free, open-source Pixiv browser and downloader. Search many pages at once, sort by popularity without Premium, download in bulk or on a schedule, and bookmark with tags. Desktop apps, or deploy with Docker.",
+    "meta_description": "PixivBiu is a free, open-source Pixiv browser and downloader. Sort by popularity without Premium, download in bulk, and let scheduled tasks fetch new works. Desktop apps, or deploy with Docker.",
     "nav_features": "Features",
     "nav_download": "Download",
     "hero_tagline": "A nicer way to browse Pixiv",

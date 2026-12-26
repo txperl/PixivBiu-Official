@@ -18,7 +18,7 @@ Connect this repository with Cloudflare Pages' Git integration: pushes to `main`
 
 ## Live from GitHub
 
-The build reads the App's latest version and its files, stars and release count from GitHub's API (`src/data/github.ts`). When GitHub can't be reached it warns and uses the fallback values in `src/data/project.ts`, so a deploy never fails over them. Two triggers rebuild the site so they stay current:
+The build reads the App's latest version, its date and files, stars and release count from GitHub's API (`src/data/github.ts`). When GitHub can't be reached it warns and uses the fallback values in `src/data/project.ts`, so a deploy never fails over them. Two triggers rebuild the site so they stay current:
 
 - **A release.** The `site` job in the App's `release.yml` calls the deploy hook once a stable release is published, so the new version is up within minutes. It needs the hook as the `SITE_DEPLOY_HOOK` secret in txperl/PixivBiu.
 - **Every day.** `.github/workflows/refresh.yml` calls the hook at 03:17 UTC for the stars. It needs the hook as the `CF_PAGES_DEPLOY_HOOK` secret here. GitHub pauses scheduled workflows after 60 days without commits and emails a warning; turn it back on under Actions.
@@ -37,7 +37,7 @@ What each home page carries, all made at build time:
 
 - canonical and hreflang links (`x-default` is English), and the sitemap at `/sitemap-index.xml`;
 - Open Graph and a Twitter card, with one share card per language;
-- JSON-LD for the site, the app, its author and the FAQ (`src/seo/schema.ts`). It has no rating: GitHub stars are not ratings.
+- JSON-LD for the site, the app (its interface languages, and the latest version with its date and release notes), its author and the FAQ (`src/seo/schema.ts`). It has no rating: GitHub stars are not ratings.
 
 `/robots.txt` welcomes every crawler, AI crawlers included. `/llms.txt` is an English summary for language models, made from the page's copy.
 

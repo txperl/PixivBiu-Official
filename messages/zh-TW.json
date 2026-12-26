@@ -2,7 +2,7 @@
     "$schema": "https://inlang.com/schema/inlang-message-format",
     "sort_label": "排序",
     "meta_title": "PixivBiu — 開源的 Pixiv 瀏覽與下載工具",
-    "meta_description": "PixivBiu：免費、開源的 Pixiv 瀏覽與下載工具。一次搜尋多頁、免會員排序、批次與定時下載、帶標籤收藏，有桌面版，也能用 Docker 部署。",
+    "meta_description": "PixivBiu：免費、開源的 Pixiv 瀏覽與下載工具。免會員排序、批次下載，還能用定時任務自動下載新作。有桌面版，也能用 Docker 部署。",
     "nav_features": "功能",
     "nav_download": "下載",
     "hero_tagline": "更舒服地逛 Pixiv",

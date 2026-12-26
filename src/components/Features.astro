@@ -3,7 +3,7 @@ import { m } from "../paraglide/messages.js";
 import Account from "./features/Account.astro";
 import Batch from "./features/Batch.astro";
 import Filter from "./features/Filter.astro";
-import Langs from "./features/Langs.astro";
+import Schedule from "./features/Schedule.astro";
 import Sort from "./features/Sort.astro";
 import Tags from "./features/Tags.astro";
 import Ugoira from "./features/Ugoira.astro";
@@ -12,11 +12,11 @@ import Ugoira from "./features/Ugoira.astro";
 <section class="bento" id="features" aria-label={m.nav_features({}, { locale: Astro.locals.locale })}>
     <Sort />
     <Filter />
+    <Schedule />
     <Batch />
     <Tags />
     <Ugoira />
     <Account />
-    <Langs />
 </section>
 
 <style>

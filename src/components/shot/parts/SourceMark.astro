@@ -1,0 +1,82 @@
+---
+// What a scheduled task draws from (features/schedules/components/source-mark.tsx): the source's icon,
+// or the author's avatar, in a circle. The mark of a task that `runs` in the scene can become a flower:
+// it is one while its row is [data-running], and turns while [data-turning], behind an icon that stays
+// upright. Both outlines take the same points, so one eases into the other.
+import type { Artist } from "../../../data/works";
+import type { AppIcon as IconName } from "../app-icons";
+import AppIcon from "./AppIcon.astro";
+import Avatar from "./Avatar.astro";
+
+interface Props {
+    icon: IconName;
+    artist?: Artist;
+    runs?: boolean;
+}
+const { icon, artist, runs = false } = Astro.props;
+
+function outline(radius: (angle: number) => number): string {
+    const points = Array.from({ length: 180 }, (_, i) => {
+        const angle = (i / 180) * 2 * Math.PI;
+        const r = 50 * radius(angle);
+        return `${(50 + r * Math.cos(angle)).toFixed(2)}% ${(50 + r * Math.sin(angle)).toFixed(2)}%`;
+    });
+    return `polygon(${points.join(",")})`;
+}
+const style = runs
+    ? `--circle:${outline(() => 1)};--flower:${outline((a) => 0.84 + 0.16 * Math.abs(Math.cos(2.5 * a)) ** 0.8)}`
+    : undefined;
+---
+
+<span class:list={["mark", { runs }]} style={style}>
+    {artist ? <Avatar id={artist.id} name={artist.name} size={48} /> : <span class="disc"><AppIcon name={icon} size={20} /></span>}
+</span>
+
+<style>
+    .mark {
+        display: block;
+        flex-shrink: 0;
+        width: calc(var(--u) * 48);
+        height: calc(var(--u) * 48);
+    }
+    .mark :global(.avatar) {
+        box-shadow: none;
+    }
+    .disc {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        transition:
+            background-color 200ms var(--ease-standard),
+            color 200ms var(--ease-standard);
+    }
+    .runs {
+        clip-path: var(--circle);
+        transition:
+            clip-path 500ms var(--ease-spring-soft),
+            scale 500ms var(--ease-spring-soft);
+    }
+    :global([data-running]) > .runs {
+        clip-path: var(--flower);
+        scale: 1.14;
+    }
+    :global([data-running]) > .runs .disc {
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+    :global([data-turning]) > .runs {
+        animation: turn 3s linear infinite;
+    }
+    :global([data-turning]) > .runs .disc {
+        animation: turn 3s linear infinite reverse;
+    }
+    @keyframes turn {
+        to {
+            rotate: 1turn;
+        }
+    }
+</style>

@@ -1,48 +1,37 @@
 ---
-import { DOCKER_RUN, LINKS, PLATFORMS } from "../data/project";
+import { type DownloadFile, type DownloadRow, downloads, isFile } from "../data/downloads";
+import { DOCKER_RUN, LINKS } from "../data/project";
 import { m } from "../paraglide/messages.js";
 import Chevron from "./ui/Chevron.astro";
 import Icon from "./ui/Icon.astro";
 
 const L = { locale: Astro.locals.locale };
 const lines = (text: string) => text.split("\n");
-// Each row: the package formats, then the architectures, in the same two columns everywhere.
+const { desktop, core } = downloads(L.locale);
+const docker: DownloadRow = {
+    name: "Docker",
+    icon: "cube",
+    files: [
+        { format: m.format_image({}, L), arch: "x64", href: LINKS.docker },
+        { format: m.format_image({}, L), arch: "arm64", href: LINKS.docker },
+    ],
+};
 const GROUPS = [
-    {
-        name: "Desktop",
-        alt: m.download_desktop_alt({}, L),
-        desc: lines(m.download_desktop_desc({}, L)),
-        rows: [
-            {
-                os: "macos",
-                icon: "apple",
-                name: PLATFORMS.macos,
-                formats: ["DMG"],
-                arch: [m.arch_apple_silicon({}, L), "Intel"],
-                href: LINKS.latest,
-            },
-            { os: "windows", icon: "windows", name: PLATFORMS.windows, formats: ["EXE"], arch: ["x64"], href: LINKS.latest },
-            { os: "linux", icon: "linux", name: PLATFORMS.linux, formats: ["AppImage", "deb", "rpm"], arch: ["x64"], href: LINKS.latest },
-        ],
-    },
-    {
-        name: "Core",
-        alt: Object.values(PLATFORMS).join(" · "),
-        desc: lines(m.download_core_desc({}, L)),
-        rows: [
-            { icon: "terminal", name: "Core", formats: ["tar.gz", "zip"], arch: ["x64", "arm64"], href: LINKS.latest },
-            {
-                icon: "cube",
-                name: "Docker",
-                formats: [m.format_image({}, L)],
-                arch: ["x64", "arm64"],
-                href: LINKS.docker,
-                go: m.docker_go({}, L),
-            },
-        ],
-        docker: true,
-    },
-] as const;
+    { name: "Desktop", alt: m.download_desktop_alt({}, L), desc: lines(m.download_desktop_desc({}, L)), rows: desktop },
+    { name: "Core", desc: lines(m.download_core_desc({}, L)), rows: [...core, docker], docker: true },
+];
+// A row's two middle columns: its formats, then its architectures. Where they tell several files apart,
+// each is the link to its own; the row itself leads to the first.
+const options = (row: DownloadRow, by: "format" | "arch") => {
+    const all = [...new Set(row.files.map((f) => f[by]))];
+    return all.map((label) => {
+        const file = row.files.find((f) => f[by] === label) ?? row.files[0];
+        return { label, file: all.length > 1 && isFile(file.href) ? file : undefined };
+    });
+};
+const said = (group: string, row: DownloadRow, f: DownloadFile) => `${group} ${row.name} ${f.arch} ${f.format}`;
+// A file downloads in place; a page opens beside this one.
+const page = (href: string) => (isFile(href) ? {} : { target: "_blank", rel: "noopener" });
 const command = DOCKER_RUN.join("\n");
 // The line to edit, highlighted: where downloads land on the host.
 const volume = '"$PWD/downloads:/downloads"';
@@ -74,30 +63,61 @@ const [before, after] = command.split(volume);
                     <div>
                         <div class="toc">
                             {g.rows.map((r) => (
-                                <a class="t-learn" data-os={"os" in r ? r.os : undefined} href={r.href} target="_blank" rel="noopener">
+                                <div class="row t-learn" data-os={r.os}>
                                     <span class="os-icon">
                                         <Icon name={r.icon} size={26} />
                                     </span>
                                     <span class="name">
                                         {r.name}
-                                        {"os" in r && <em>{m.your_os({}, L)}</em>}
+                                        {r.os && <em>{m.your_os({}, L)}</em>}
                                     </span>
                                     <span class="detail">
                                         <span class="formats">
-                                            {r.formats.map((f) => (
-                                                <code>{f}</code>
+                                            {options(r, "format").map(({ label, file }) =>
+                                                file ? (
+                                                    <a class="format" href={file.href} aria-label={said(g.name, r, file)}>
+                                                        {label}
+                                                    </a>
+                                                ) : (
+                                                    <span class="format">{label}</span>
+                                                ),
+                                            )}
+                                        </span>
+                                        <span class="arch">
+                                            {options(r, "arch").map(({ label, file }, i) => (
+                                                <>
+                                                    {i > 0 && " · "}
+                                                    {file ? (
+                                                        <a href={file.href} aria-label={said(g.name, r, file)}>
+                                                            {label}
+                                                        </a>
+                                                    ) : (
+                                                        label
+                                                    )}
+                                                </>
                                             ))}
                                         </span>
-                                        <span class="arch">{r.arch.join(" · ")}</span>
                                     </span>
-                                    <span class="go">
-                                        {"go" in r ? r.go : m.download_go({}, L)}
-                                        <Chevron />
-                                    </span>
-                                </a>
+                                    {r === docker ? (
+                                        <a class="go" href={LINKS.docker} {...page(LINKS.docker)}>
+                                            {m.docker_go({}, L)}
+                                            <Chevron />
+                                        </a>
+                                    ) : (
+                                        <a
+                                            class="go"
+                                            href={r.files[0].href}
+                                            aria-label={`${m.download_go({}, L)} ${said(g.name, r, r.files[0])}`}
+                                            {...page(r.files[0].href)}
+                                        >
+                                            {m.download_go({}, L)}
+                                            <Icon name="download" size={16} />
+                                        </a>
+                                    )}
+                                </div>
                             ))}
                         </div>
-                        {"docker" in g && (
+                        {g.docker && (
                             <div class="code">
                                 {/* One line: whitespace inside <pre> is content. */}
                                 <pre>{before}<span class="hl">{volume}</span>{after}</pre>
@@ -199,7 +219,8 @@ const [before, after] = command.split(volume);
         line-height: 1.8;
         color: var(--muted-foreground);
     }
-    .toc a {
+    .row {
+        position: relative;
         display: grid;
         /* The detail columns fit their longest entries (AppImage deb rpm; Apple シリコン · Intel), so they
            line up in both groups; the name, with its "Yours" tag, takes the rest. */
@@ -208,18 +229,19 @@ const [before, after] = command.split(volume);
         gap: 16px;
         padding: 18px 0;
         border-top: 1px solid var(--hairline);
-        text-decoration: none;
-        color: var(--foreground);
         transition:
             padding-left 280ms var(--ease-emphasized),
             color 150ms;
     }
-    .toc a:first-child {
+    .row:first-child {
         border-top: 0;
         padding-top: 2px;
     }
-    .toc a:hover {
+    .row:hover {
         padding-left: 10px;
+    }
+    /* Lit while the pointer is on what the row itself downloads, not on one of its other files. */
+    .row:has(.go:hover) {
         color: var(--primary);
     }
     .os-icon {
@@ -227,7 +249,7 @@ const [before, after] = command.split(volume);
         display: inline-flex;
         transition: color 150ms;
     }
-    .toc a:hover .os-icon {
+    .row:has(.go:hover) .os-icon {
         color: var(--primary);
     }
     .name {
@@ -260,8 +282,8 @@ const [before, after] = command.split(volume);
         flex-wrap: wrap;
         gap: 6px;
     }
-    /* The shape of the opening's version tag, outlined: a label, not a control. */
-    code {
+    /* The shape of the opening's version tag, outlined. */
+    .format {
         padding: 2px 7px;
         border-radius: 5px;
         box-shadow: inset 0 0 0 1px var(--hairline-strong);
@@ -275,6 +297,35 @@ const [before, after] = command.split(volume);
         line-height: 1.6;
         color: var(--muted-foreground);
     }
+    /* A file of its own: in ink where a plain label is muted, and above the row's link. */
+    .detail a {
+        position: relative;
+        z-index: 1;
+        color: var(--foreground);
+        text-decoration: none;
+        transition:
+            color 150ms,
+            box-shadow 150ms;
+    }
+    .arch a {
+        text-decoration: underline 1px var(--hairline-strong);
+        text-underline-offset: 4px;
+    }
+    .detail a:hover {
+        color: var(--primary);
+    }
+    .arch a:hover {
+        text-decoration-color: currentColor;
+    }
+    a.format:hover {
+        box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    /* Room for a finger around the small text. */
+    .detail a::after {
+        content: "";
+        position: absolute;
+        inset: -8px -3px;
+    }
     .go {
         display: inline-flex;
         align-items: center;
@@ -283,20 +334,28 @@ const [before, after] = command.split(volume);
         min-width: 64px;
         font-size: 14px;
         white-space: nowrap;
+        color: inherit;
+        text-decoration: none;
+    }
+    /* The link covers its row. */
+    .go::after {
+        content: "";
+        position: absolute;
+        inset: 0;
     }
     /* The visitor's own platform (data-os on <html>, from Base.astro) is marked, and its Download reads
        in the accent colour. */
-    :global(:root[data-os="macos"]) a[data-os="macos"] .go,
-    :global(:root[data-os="windows"]) a[data-os="windows"] .go,
-    :global(:root[data-os="linux"]) a[data-os="linux"] .go {
+    :global(:root[data-os="macos"]) .row[data-os="macos"] .go,
+    :global(:root[data-os="windows"]) .row[data-os="windows"] .go,
+    :global(:root[data-os="linux"]) .row[data-os="linux"] .go {
         color: var(--primary);
     }
-    :global(:root[data-os="macos"]) a[data-os="macos"] em,
-    :global(:root[data-os="windows"]) a[data-os="windows"] em,
-    :global(:root[data-os="linux"]) a[data-os="linux"] em {
+    :global(:root[data-os="macos"]) .row[data-os="macos"] em,
+    :global(:root[data-os="windows"]) .row[data-os="windows"] em,
+    :global(:root[data-os="linux"]) .row[data-os="linux"] em {
         display: inline;
     }
-    .toc.stagger a {
+    .toc.stagger .row {
         opacity: 0;
         transform: translateY(8px);
         transition:
@@ -305,7 +364,7 @@ const [before, after] = command.split(volume);
             padding-left 280ms var(--ease-emphasized),
             color 150ms;
     }
-    .toc.stagger.in a {
+    .toc.stagger.in .row {
         opacity: 1;
         transform: none;
     }
@@ -356,7 +415,7 @@ const [before, after] = command.split(volume);
 
     /* Too narrow for a name with its tag beside both detail columns: the detail moves under the name. */
     @media (max-width: 1100px) {
-        .toc a {
+        .row {
             grid-template-columns: 36px minmax(0, 1fr) auto;
         }
         .detail {
@@ -378,10 +437,10 @@ const [before, after] = command.split(volume);
         .intro br {
             display: none;
         }
-        .toc a {
+        .row {
             grid-template-columns: 32px minmax(0, 1fr) auto;
         }
-        .toc a:first-child {
+        .row:first-child {
             padding-top: 0;
         }
         .arch {

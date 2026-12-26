@@ -5,28 +5,19 @@ import Cell from "../ui/Cell.astro";
 
 const L = { locale: Astro.locals.locale };
 const any = m.common_unlimited({}, L);
-// The filters PixivBiu's panel offers, in its own words. Aspect chips toggle; the other groups
-// always keep one choice. The first state is the one the page opens with.
-const GROUPS = [
+// The filters PixivBiu's panel offers, in its own words, each choice with a plausible share of the results it
+// leaves. Aspect chips toggle; the other groups always keep one choice. `on` is the state the page opens with.
+const TOTAL = 150;
+const GROUPS: { id: string; label: string; chips?: boolean; on: string; options: [val: string, text: string, share: number][] }[] = [
     {
         id: "aspect",
         label: m.filter_aspect_label({}, L),
         chips: true,
         on: "landscape",
         options: [
-            ["landscape", m.filter_aspect_landscape({}, L)],
-            ["portrait", m.filter_aspect_portrait({}, L)],
-            ["square", m.filter_aspect_square({}, L)],
-        ],
-    },
-    {
-        id: "bm",
-        label: m.filter_bookmarked_label({}, L),
-        on: "exclude",
-        options: [
-            ["any", any],
-            ["exclude", m.filter_bookmarked_exclude({}, L)],
-            ["only", m.filter_bookmarked_only({}, L)],
+            ["landscape", m.filter_aspect_landscape({}, L), 0.44],
+            ["portrait", m.filter_aspect_portrait({}, L), 0.46],
+            ["square", m.filter_aspect_square({}, L), 0.1],
         ],
     },
     {
@@ -34,9 +25,9 @@ const GROUPS = [
         label: m.filter_min_bookmarks_label({}, L),
         on: "1k",
         options: [
-            ["any", any],
-            ["1k", "≥1k"],
-            ["5k", "≥5k"],
+            ["any", any, 1],
+            ["1k", "≥1k", 0.62],
+            ["5k", "≥5k", 0.3],
         ],
     },
     {
@@ -44,25 +35,26 @@ const GROUPS = [
         label: m.filter_ai_label({}, L),
         on: "exclude",
         options: [
-            ["any", any],
-            ["exclude", m.filter_ai_exclude({}, L)],
-            ["only", m.filter_ai_only({}, L)],
+            ["any", any, 1],
+            ["exclude", m.filter_ai_exclude({}, L), 0.83],
+            ["only", m.filter_ai_only({}, L), 0.17],
         ],
     },
 ];
+const left = Math.round(GROUPS.reduce((n, g) => n * (g.options.find(([val]) => val === g.on)?.[2] ?? 1), TOTAL));
 const showing = split((i) => m.filter_showing(i, L), ["count"]);
 ---
 
 <Cell span="half" edge="r" sep title={m.filter_title({}, L)} desc={m.filter_desc({}, L)}>
-    <div class="tray" id="filterTray">
+    <div class="tray" id="filterTray" data-total={TOTAL}>
         <div class="rows">
             {
                 GROUPS.map((g) => (
                     <div class="row">
                         <span class="label">{g.label}</span>
                         <div class={g.chips ? "chips" : "mini-seg"} data-group={g.id} role="group" aria-label={g.label}>
-                            {g.options.map(([val, text]) => (
-                                <button type="button" class:list={{ chip: g.chips }} data-val={val} aria-pressed={val === g.on}>
+                            {g.options.map(([val, text, share]) => (
+                                <button type="button" class:list={{ chip: g.chips }} data-share={share} aria-pressed={val === g.on}>
                                     {text}
                                 </button>
                             ))}
@@ -72,8 +64,7 @@ const showing = split((i) => m.filter_showing(i, L), ["count"]);
             }
         </div>
         <div class="tray-foot">
-            <span>{showing[0]}<strong><span class="num">29</span> / 150</strong>{showing[2]}</span>
-            <span class="meter"><i style="width: 19.33%"></i></span>
+            <span>{showing[0]}<strong><span class="num">{left}</span> / {TOTAL}</strong>{showing[2]}</span>
             <button type="button" class="text-btn" data-reset>{m.filter_panel_reset({}, L)}</button>
         </div>
     </div>
@@ -84,47 +75,35 @@ const showing = split((i) => m.filter_showing(i, L), ["count"]);
 
     const tray = $("#filterTray");
     const num = $(".num", tray);
-    const meter = $(".meter i", tray);
     const groups = $$("[data-group]", tray);
-    const st: Record<string, string> = {};
-    for (const g of groups) st[g.dataset.group ?? ""] = $("[aria-pressed='true']", g)?.dataset.val ?? "";
-
-    // A plausible share of 150 results for each choice.
-    const SHARE: Record<string, Record<string, number>> = {
-        aspect: { landscape: 0.44, portrait: 0.46, square: 0.1, "": 1 },
-        bm: { any: 1, exclude: 0.84, only: 0.16 },
-        ai: { any: 1, exclude: 0.83, only: 0.17 },
-        min: { any: 1, "1k": 0.62, "5k": 0.3 },
-    };
+    // What is left of the results: their share for each choice made.
     const count = () =>
-        Math.max(2, Math.round(Object.entries(SHARE).reduce((n, [g, s]) => n * (s[st[g] ?? ""] ?? 1), 150)));
+        Math.round($$("[data-share][aria-pressed='true']", tray).reduce((n, b) => n * Number(b.dataset.share), Number(tray.dataset.total)));
+    const choose = (group: HTMLElement, on: Element | undefined) => {
+        for (const b of $$("button", group)) b.setAttribute("aria-pressed", String(b === on));
+    };
 
-    function sync(): void {
-        for (const g of groups) {
-            for (const b of $$("button", g)) b.setAttribute("aria-pressed", String(b.dataset.val === st[g.dataset.group ?? ""]));
-        }
-        const n = count();
-        popNumber(num, n);
-        meter.style.width = `${(n / 150) * 100}%`;
-    }
     tray.addEventListener("click", (e) => {
-        const b = (e.target as Element).closest<HTMLButtonElement>("button[data-val]");
-        const g = b?.parentElement?.dataset.group;
-        if (!b || !g) return;
-        st[g] = g === "aspect" && st.aspect === b.dataset.val ? "" : (b.dataset.val ?? "");
-        sync();
+        const b = (e.target as Element).closest<HTMLButtonElement>("button[data-share]");
+        const group = b?.closest<HTMLElement>("[data-group]");
+        if (!b || !group) return;
+        // A chosen aspect chip, chosen again, is let go.
+        choose(group, b.classList.contains("chip") && b.getAttribute("aria-pressed") === "true" ? undefined : b);
+        popNumber(num, count());
     });
+    // Back to no aspect, and the first choice ("any") everywhere else.
     $("[data-reset]", tray).addEventListener("click", () => {
-        Object.assign(st, { aspect: "", bm: "any", min: "any", ai: "any" });
-        sync();
+        for (const g of groups) choose(g, g.classList.contains("chips") ? undefined : $("button", g));
+        popNumber(num, count());
     });
 </script>
 
 <style>
     .rows {
+        flex: 1;
         display: grid;
-        gap: 20px;
-        padding-bottom: 22px;
+        gap: 18px;
+        padding-bottom: 18px;
     }
     .row {
         display: flex;
@@ -170,21 +149,6 @@ const showing = split((i) => m.filter_showing(i, L), ["count"]);
         display: inline-block;
         min-width: 2ch;
         text-align: right;
-    }
-    .meter {
-        flex: 1;
-        height: 3px;
-        margin: 0 14px;
-        border-radius: 2px;
-        background: var(--surface-highest);
-        overflow: hidden;
-    }
-    .meter i {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: var(--primary);
-        transition: width 520ms var(--ease-emphasized);
     }
 
     @media (max-width: 960px) {

@@ -1,5 +1,5 @@
 ---
-// The opening screenshot: PixivBiu's window, four scenes of its pages, one tab each. The tabs move on by
+// The opening screenshot: PixivBiu's window, five scenes of its pages, one tab each. The tabs move on by
 // themselves while the screenshot is in view; pointing at it pauses them, choosing a tab stops them.
 // On each page a pointer shows one thing being done, so the eye knows where to look. Everything shown
 // is in the HTML, each page as its moment leaves it; the script only changes state, so without it
@@ -10,6 +10,7 @@ import TemplateDialog from "./parts/TemplateDialog.astro";
 import Viewer from "./parts/Viewer.astro";
 import Author from "./scenes/Author.astro";
 import Ranking from "./scenes/Ranking.astro";
+import Schedules from "./scenes/Schedules.astro";
 import Search from "./scenes/Search.astro";
 import Settings from "./scenes/Settings.astro";
 import { VIEWED } from "./scenes/search";
@@ -20,6 +21,7 @@ const tabs = [
     { value: "search", label: m.nav_search({}, L) },
     { value: "ranking", label: m.nav_ranking({}, L) },
     { value: "author", label: m.shot_tab_author({}, L) },
+    { value: "schedules", label: m.shot_tab_schedules({}, L) },
     { value: "settings", label: m.nav_settings({}, L) },
 ];
 ---
@@ -62,6 +64,7 @@ const tabs = [
             <Search />
             <Ranking />
             <Author />
+            <Schedules />
             <Settings />
             <Viewer slot="overlay" {...VIEWED} />
             <TemplateDialog slot="overlay" />
@@ -81,6 +84,7 @@ const tabs = [
     import { getState, setPreference, subscribe } from "../../scripts/theme";
 
     const tabs = $("#shotTabs");
+    const scroller = tabs.parentElement as HTMLElement;
     const frame = $("#shotFrame");
     const pill = $(".pill", tabs);
     const buttons = $$<HTMLButtonElement>("button", tabs);
@@ -303,6 +307,25 @@ const tabs = [
         popNumber(tagCount, n);
     }
 
+    const schedules = scene("schedules");
+    const newTask = $("[data-new]", schedules);
+    const create = $("[data-create]", schedules);
+    const rankingTile = $('[data-source="ranking"]', create);
+    const taskPeriods = $$("[data-periods] span", create);
+    const createTask = $("[data-go]", create);
+    const added = $("[data-added]", schedules);
+    const addedRow = $("[data-state]", added);
+    const taskListed = $("[data-listed]", added);
+    const taskBar = $("[data-bar]", added);
+    const taskDone = $("[data-done]", added);
+    const taskWorks = Number(taskDone.textContent);
+    // The works downloaded so far: the bar, the count, and Downloads in the sidebar with those to go.
+    function setDone(n: number): void {
+        taskBar.style.width = `${(n / taskWorks) * 100}%`;
+        taskDone.textContent = String(n);
+        badge.textContent = n < taskWorks ? String(taskWorks - n) : "";
+    }
+
     const settings = scene("settings");
     // The file name's template, and the row that says whether it has been edited.
     const fileTemplate = $("[data-template]", settings);
@@ -501,6 +524,56 @@ const tabs = [
                 heart.dataset.pop = "";
             },
         },
+        schedules: {
+            reset() {
+                delete create.dataset.open;
+                create.dataset.step = "tiles";
+                delete rankingTile.dataset.hover;
+                setTab(taskPeriods, 0);
+                added.dataset.gone = "";
+                addedRow.dataset.state = "listing";
+                delete addedRow.dataset.running;
+                delete addedRow.dataset.turning;
+            },
+            async play() {
+                const week = taskPeriods[1];
+                if (!week) return;
+                // New, a ranking, the weekly one.
+                await wait(600);
+                await tap(newTask);
+                create.dataset.open = "";
+                await wait(500);
+                await reach(rankingTile, rankingTile, [0.5, 0.55], 300);
+                await tap(rankingTile, [0.5, 0.55], 0);
+                create.dataset.step = "form";
+                await wait(800);
+                await tap(week);
+                slideTab(taskPeriods, 1);
+                await wait(700);
+                await tap(createTask);
+                delete create.dataset.open;
+                // The task joins the others and runs: it lists the works, then downloads them.
+                taskListed.textContent = "0";
+                addedRow.dataset.running = "";
+                addedRow.dataset.turning = "";
+                delete added.dataset.gone;
+                await wait(500);
+                point(addedRow, [0.36, 0.62]);
+                await over(900, (k) => {
+                    taskListed.textContent = String(Math.round(k * taskWorks));
+                });
+                await wait(300);
+                setDone(0);
+                addedRow.dataset.state = "loading";
+                await over(2000, (k) => setDone(Math.round(k * taskWorks)));
+                await wait(250);
+                addedRow.dataset.state = "done";
+                delete addedRow.dataset.running;
+                // It turns until it is round again, where stopping doesn't show.
+                await wait(500);
+                delete addedRow.dataset.turning;
+            },
+        },
         settings: {
             reset() {
                 delete fileRow.dataset.custom;
@@ -540,6 +613,12 @@ const tabs = [
         cancel();
         current = view;
         for (const b of buttons) b.tabIndex = b.dataset.value === view ? 0 : -1;
+        // Where the tabs don't all fit (a phone), their row scrolls to the current one; the page stays put.
+        const tab = buttons.find((b) => b.dataset.value === view);
+        if (tab) {
+            const left = tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2;
+            scroller.scrollTo({ left, behavior: reduced ? "instant" : "smooth" });
+        }
         // The scene comes in already where its moment starts: everything but the crossfade changes at once.
         frame.dataset.still = "";
         frame.dataset.view = view;
@@ -565,6 +644,7 @@ const tabs = [
         search: 12900 + LINGER,
         ranking: 9800 + LINGER,
         author: 10600 + LINGER,
+        schedules: 10500 + LINGER,
         settings: 7200 + LINGER,
     };
     let auto = !reduced;
@@ -780,6 +860,7 @@ const tabs = [
     .screen[data-view="search"] :global([data-scene="search"]),
     .screen[data-view="ranking"] :global([data-scene="ranking"]),
     .screen[data-view="author"] :global([data-scene="author"]),
+    .screen[data-view="schedules"] :global([data-scene="schedules"]),
     .screen[data-view="settings"] :global([data-scene="settings"]) {
         opacity: 1;
         visibility: visible;

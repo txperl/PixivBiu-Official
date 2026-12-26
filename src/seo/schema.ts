@@ -1,8 +1,8 @@
 // The home page as schema.org data (JSON-LD): the site, the app, its author and the questions.
-// Every value comes from project.ts or the page's own copy.
+// Every value comes from project.ts, locales.ts or the page's own copy.
 import { faq, features } from "../data/facts";
 import { LINKS, PROJECT } from "../data/project";
-import type { Locale } from "../i18n/locales";
+import { LOCALES, type Locale } from "../i18n/locales";
 import { m } from "../paraglide/messages.js";
 
 interface Page {
@@ -38,12 +38,15 @@ export function structuredData({ locale, site, url, image }: Page) {
                 applicationCategory: "MultimediaApplication",
                 operatingSystem: "macOS, Windows, Linux",
                 softwareVersion: PROJECT.version.replace(/^v/, ""),
+                dateModified: PROJECT.released,
+                releaseNotes: LINKS.notes,
                 downloadUrl: LINKS.latest,
                 license: `https://spdx.org/licenses/${PROJECT.license}.html`,
                 isAccessibleForFree: true,
                 offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
                 featureList: features(locale).map(([title]) => title),
-                inLanguage: locale,
+                // The App's interface languages, which are the site's; the page's own is on the site and the FAQ.
+                inLanguage: LOCALES.map((l) => l.code),
                 author: { "@id": id("author") },
                 sameAs: [LINKS.repo],
             },

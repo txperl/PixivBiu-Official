@@ -6,7 +6,7 @@ import Icon from "../ui/Icon.astro";
 const L = { locale: Astro.locals.locale };
 ---
 
-<Cell span="third" sep title={m.account_title({}, L)} desc={m.account_desc({}, L)}>
+<Cell span="third" edge="r" sep title={m.account_title({}, L)} desc={m.account_desc({}, L)}>
     <div class="badge">
         <span class="icon"><Icon name="shield" /></span>
         <div class="note"><b>{m.account_direct({}, L)}</b><span>{m.account_proxy({}, L)}</span></div>

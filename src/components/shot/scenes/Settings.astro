@@ -7,6 +7,7 @@ import type { AppIcon as IconName } from "../app-icons";
 import AppIcon from "../parts/AppIcon.astro";
 import Page from "../parts/Page.astro";
 import Scene from "../parts/Scene.astro";
+import Switch from "../parts/Switch.astro";
 import { FILE_TEMPLATE, GROUP_TEMPLATE } from "./settings";
 
 const L = { locale: Astro.locals.locale };
@@ -57,7 +58,7 @@ const NAV: { label: string; icon: IconName }[] = [
                         </div>
                         <div class="row">
                             <span class="name">{m.cfg_download_save_metadata({}, L)}<small>{m.cfg_download_save_metadata_hint({}, L)}</small></span>
-                            <span class="switch"></span>
+                            <span><Switch /></span>
                         </div>
                         <div class="row">
                             <span class="name">{m.cfg_download_max_concurrent({}, L)}</span>
@@ -201,29 +202,5 @@ const NAV: { label: string; icon: IconName }[] = [
     .row:not([data-custom]) .now,
     .row[data-custom] .was {
         display: none;
-    }
-    .switch {
-        position: relative;
-        width: calc(var(--u) * 32);
-        height: calc(var(--u) * 18);
-        border-radius: 999px;
-        background: var(--muted);
-    }
-    .switch::after {
-        content: "";
-        position: absolute;
-        top: calc(var(--u) * 2);
-        left: calc(var(--u) * 2);
-        width: calc(var(--u) * 14);
-        height: calc(var(--u) * 14);
-        border-radius: 50%;
-        background: var(--background);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
-    }
-    .switch.on {
-        background: var(--primary);
-    }
-    .switch.on::after {
-        translate: calc(var(--u) * 14) 0;
     }
 </style>

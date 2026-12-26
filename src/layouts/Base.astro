@@ -3,7 +3,7 @@ import outfit from "@fontsource/outfit/files/outfit-latin-600-normal.woff2?url";
 import googleSans from "@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2?url";
 import icon from "../assets/icon.png";
 import LocaleRedirect from "../components/LocaleRedirect.astro";
-import { KEEP_KEY, LOCALES, localeUrl } from "../i18n/locales";
+import { LOCALES, localeUrl } from "../i18n/locales";
 import { m } from "../paraglide/messages.js";
 import { jsonLd, structuredData } from "../seo/schema";
 import { seedIdsByHex, themeCss } from "../theme/schemes";
@@ -96,29 +96,6 @@ const detect = locale === "en" && !noindex;
                 const to = location.hash.startsWith("#/lib/dl") ? "#download" : "";
                 history.replaceState(null, "", location.pathname + location.search + to);
             }
-        </script>
-        <script is:inline define:vars={{ keepKey: KEEP_KEY }}>
-            // Before first paint: a language switch made from a [data-keep] element opens the page with
-            // that element where it was on screen, its sections already in (scripts/motion.ts mountReveal).
-            try {
-                const kept = JSON.parse(sessionStorage.getItem(keepKey) ?? "null");
-                sessionStorage.removeItem(keepKey);
-                if (kept) {
-                    document.documentElement.dataset.landing = "";
-                    // The first paint waits for the element, and comes scrolled to it.
-                    const expect = document.createElement("link");
-                    expect.rel = "expect";
-                    expect.href = `#${kept.id}`;
-                    expect.setAttribute("blocking", "render");
-                    document.head.append(expect);
-                    const land = () => {
-                        const el = document.getElementById(kept.id);
-                        if (el) scrollTo({ top: scrollY + el.getBoundingClientRect().top - kept.top, behavior: "instant" });
-                        else requestAnimationFrame(land);
-                    };
-                    requestAnimationFrame(land);
-                }
-            } catch {}
         </script>
         <script is:inline>
             // Before first paint: the visitor's desktop platform, which the download buttons name and the

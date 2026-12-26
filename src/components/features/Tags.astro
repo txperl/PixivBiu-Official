@@ -1,4 +1,7 @@
 ---
+// Bookmarking with tags, publicly or privately. Laid out as the animation cell beside it is, a row of choices
+// over one line that answers them, so the row reads as one. The whole editor is in the opening screenshot's
+// Authors scene.
 import { around, split } from "../../i18n/split";
 import { m } from "../../paraglide/messages.js";
 import Cell from "../ui/Cell.astro";
@@ -6,46 +9,33 @@ import Icon from "../ui/Icon.astro";
 
 const L = { locale: Astro.locals.locale };
 const TAGS = m.tags_list({}, L).split(",");
-const ON = new Set([TAGS[0], TAGS[3]]);
-const count = m.tags_count({ count: ON.size }, L);
+const ON = new Set([TAGS[0], TAGS[2]]);
 const [pre, , mid, , post] = split((i) => m.tags_hint(i, L), ["visibility", "tags"]);
-const [countPre, countPost] = around(count, String(ON.size));
+const [countPre, countPost] = around(m.tags_count({ count: ON.size }, L), String(ON.size));
 ---
 
-<Cell span="half" edge="r" sep title={m.tags_title({}, L)} desc={m.tags_desc({}, L)}>
-    <div class="tray" id="tagsTray" data-public={m.bookmark_public({}, L)} data-private={m.bookmark_private({}, L)}>
-        <div class="tray-head">
-            <div class="mini-seg" role="group" aria-label={m.tags_visibility({}, L)}>
-                <button type="button" data-vis="public" aria-pressed="true">{m.bookmark_public({}, L)}</button>
-                <button type="button" data-vis="private" aria-pressed="false">{m.bookmark_private({}, L)}</button>
-            </div>
-            <span class="tray-meta">{m.tags_max({}, L)}</span>
-        </div>
-        <div class="input" data-placeholder={m.tags_placeholder({}, L)}><span data-text>{[...ON].join("　")}</span><i></i></div>
-        <p class="suggest">{m.tags_suggest({}, L)}</p>
-        <div class="chips">
+<Cell span="third" edge="l" title={m.tags_title({}, L)} desc={m.tags_desc({}, L)}>
+    <div id="tagsDemo">
+        <div class="chips" role="group" aria-label={m.bookmark_edit_tags({}, L)}>
             {
                 TAGS.map((t) => (
-                    <button type="button" class="chip" data-tag={t} aria-pressed={ON.has(t)}>
-                        <Icon name="tag" size={12} />
+                    <button type="button" aria-pressed={ON.has(t)}>
+                        <Icon name="tag" size={13} />
                         {t}
                     </button>
                 ))
             }
         </div>
-        <div class="tray-foot">
-            <span data-hint
-                >{pre}<span data-v>{m.bookmark_public({}, L)}</span>{mid}<span data-count-pre>{countPre}</span><span data-n
-                    >{ON.size}</span
-                ><span data-count-post>{countPost}</span>{post}</span
-            >
-            <button type="button" class="small-btn" data-save>
-                <span class="states" data-state="idle">
-                    <span data-for="idle">{m.tags_save({}, L)}</span>
-                    <span data-for="done"><Icon name="tick" class="tick" />{m.tags_saved({}, L)}</span>
-                </span>
-            </button>
-        </div>
+        <p class="hint">
+            {pre}<button
+                type="button"
+                class="vis"
+                data-vis="public"
+                data-public={m.bookmark_public({}, L)}
+                data-private={m.bookmark_private({}, L)}>{m.bookmark_public({}, L)}</button
+            >{mid}<span data-count-pre>{countPre}</span><span class="n" data-n>{ON.size}</span><span data-count-post>{countPost}</span
+            >{post}
+        </p>
     </div>
 </Cell>
 
@@ -53,130 +43,90 @@ const [countPre, countPost] = around(count, String(ON.size));
     import { pageLocale } from "../../i18n/locales";
     import { around } from "../../i18n/split";
     import { m } from "../../paraglide/messages.js";
-    import { $, $$, popNumber, swap, swapText } from "../../scripts/motion";
+    import { $, $$, popNumber, swapText } from "../../scripts/motion";
 
     const L = { locale: pageLocale() };
-    const tray = $("#tagsTray");
-    const chips = $$<HTMLButtonElement>(".chip", tray);
-    const seg = $(".mini-seg", tray);
-    const input = $("[data-text]", tray);
-    const placeholder = $(".input", tray).dataset.placeholder ?? "";
-    const vWord = $("[data-v]", tray);
-    const nCount = $("[data-n]", tray);
-    const save = $<HTMLButtonElement>("[data-save]", tray);
-    const label = $(".states", save);
-    const on = new Set(chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.tag));
-    let vis = "public";
+    const demo = $("#tagsDemo");
+    const chips = $$<HTMLButtonElement>(".chips button", demo);
+    const vis = $<HTMLButtonElement>(".vis", demo);
 
-    function render(): void {
-        for (const c of chips) c.setAttribute("aria-pressed", String(on.has(c.dataset.tag)));
-        input.textContent = on.size ? [...on].join("　") : placeholder;
-        input.classList.toggle("placeholder", on.size === 0);
-        for (const b of $$("button", seg)) b.setAttribute("aria-pressed", String(b.dataset.vis === vis));
-        swapText(vWord, tray.dataset[vis] ?? "");
-        // The words around the number follow its plural form.
-        const [pre, post] = around(m.tags_count({ count: on.size }, L), String(on.size));
-        $("[data-count-pre]", tray).textContent = pre;
-        $("[data-count-post]", tray).textContent = post;
-        popNumber(nCount, on.size);
-    }
     for (const c of chips) {
         c.addEventListener("click", () => {
-            const t = c.dataset.tag;
-            if (on.has(t)) on.delete(t);
-            else if (on.size < 10) on.add(t);
-            render();
+            c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+            const count = chips.filter((x) => x.getAttribute("aria-pressed") === "true").length;
+            // The words around the number follow its plural form.
+            const [pre, post] = around(m.tags_count({ count }, L), String(count));
+            $("[data-count-pre]", demo).textContent = pre;
+            $("[data-count-post]", demo).textContent = post;
+            popNumber($("[data-n]", demo), count);
         });
     }
-    seg.addEventListener("click", (e) => {
-        const b = (e.target as Element).closest<HTMLButtonElement>("[data-vis]");
-        if (!b?.dataset.vis) return;
-        vis = b.dataset.vis;
-        render();
-    });
-    save.addEventListener("click", () => {
-        swap(label, "done", () => (label.dataset.state = "done"));
-        save.disabled = true;
-        setTimeout(() => {
-            swap(label, "idle", () => (label.dataset.state = "idle"));
-            save.disabled = false;
-        }, 1500);
+    vis.addEventListener("click", () => {
+        vis.dataset.vis = vis.dataset.vis === "public" ? "private" : "public";
+        swapText(vis, vis.dataset[vis.dataset.vis] ?? "");
     });
 </script>
 
 <style>
-    [data-save] {
-        min-width: 62px;
-    }
-    .input {
-        height: 36px;
-        padding: 0 12px;
-        display: flex;
-        align-items: center;
-        gap: 1px;
-        border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
-        border-radius: 8px;
-        background: var(--background);
-        color: var(--foreground);
-        font-size: 13px;
-        white-space: nowrap;
-        overflow: hidden;
-    }
-    .input .placeholder {
-        color: var(--muted-foreground);
-    }
-    .input i {
-        flex-shrink: 0;
-        width: 1.5px;
-        height: 14px;
-        background: var(--primary);
-        animation: caret-blink 1s steps(1) infinite;
-    }
-    @keyframes caret-blink {
-        50% {
-            opacity: 0;
-        }
-    }
-    .suggest {
-        margin: 14px 0 0;
-        font-size: 11.5px;
-        color: var(--muted-foreground);
-    }
     .chips {
-        margin-top: 8px;
         display: flex;
         flex-wrap: wrap;
-        gap: 7px;
+        gap: 8px;
     }
-    .chip {
-        height: 28px;
-        padding: 0 11px;
+    /* PixivBiu's Chip, as tall as the animation cell's formats and filled the same way once picked, so the
+       row's demos line up and weigh the same. */
+    .chips button {
+        height: 34px;
+        padding: 0 14px 0 12px;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
         border: none;
         border-radius: 9999px;
-        background: var(--surface-highest);
+        background: var(--control);
         color: var(--muted-foreground);
         font-family: inherit;
-        font-size: 12px;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
         cursor: pointer;
         transition:
             background-color 160ms,
             color 160ms;
     }
-    .chip:hover {
+    .chips button:hover {
         color: var(--foreground);
     }
-    .chip[aria-pressed="true"] {
+    .chips button[aria-pressed="true"] {
         background: var(--secondary);
         color: var(--secondary-foreground);
     }
-    /* A chosen tag leads with the tag mark. */
-    .chip[aria-pressed="false"] :global(svg) {
-        display: none;
-    }
-    [data-hint] {
+    /* Set like the animation cell's file name: what changes is in the text colour. */
+    .hint {
+        margin: 12px 0 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted-foreground);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .n {
+        color: var(--foreground);
+    }
+    /* The visibility is the one word that can be clicked, so it alone is underlined. */
+    .vis {
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--foreground);
+        font: inherit;
+        text-decoration: underline dotted var(--hairline-strong);
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+    .vis:hover {
+        color: var(--primary);
+        text-decoration-color: currentColor;
     }
 </style>

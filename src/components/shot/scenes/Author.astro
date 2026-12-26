@@ -28,7 +28,7 @@ const USERS = [
 ];
 // Their illustrations; the first is the one bookmarked.
 const marked = 124518302;
-const works = [marked, 124517980, 124519532, 124516254, 124519870, 124513442, 124514873]
+const works = [marked, 124517980, 124519532, 124516254, 124519870, 124514873, 107340925]
     .map(byId)
     .map((w) => (w.id === marked ? { ...w, liked: true } : w));
 // The tag editor's choices: the account's own tags, then the work's.

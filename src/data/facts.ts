@@ -8,11 +8,11 @@ export const features = (locale: Locale): [title: string, desc: string][] => {
     return [
         [m.sort_title({}, L), m.sort_desc({}, L)],
         [m.filter_title({}, L), m.filter_desc({}, L)],
+        [m.schedule_title({}, L), m.schedule_desc({}, L)],
         [m.batch_title({}, L), m.batch_desc({}, L)],
         [m.tags_title({}, L), m.tags_desc({}, L)],
         [m.ugoira_title({}, L), m.ugoira_desc({}, L)],
         [m.account_title({}, L), m.account_desc({}, L)],
-        [m.langs_title({}, L), m.langs_desc({}, L)],
     ];
 };
 

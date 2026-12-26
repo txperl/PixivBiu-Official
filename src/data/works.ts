@@ -109,7 +109,7 @@ export const WORKS: Work[] = [
     },
 ];
 
-// Eight more: seven by the artist the author scene visits, and a landscape by haru.
+// Six more: five by the artist the author scene visits, and a landscape by haru.
 const MORE_WORKS: Work[] = [
     {
         id: 124519532,
@@ -154,17 +154,6 @@ const MORE_WORKS: Work[] = [
         ai: true,
     },
     {
-        id: 124515601,
-        title: "虹が出た",
-        artist: A.minato,
-        bookmarks: 5240,
-        views: 60100,
-        age: 6 * 24 * 60,
-        pages: 3,
-        key: "minato-6",
-        manga: true,
-    },
-    {
         id: 124514873,
         title: "夏の無人駅",
         artist: A.minato,
@@ -173,16 +162,6 @@ const MORE_WORKS: Work[] = [
         age: 9 * 24 * 60,
         pages: 1,
         key: "minato-7",
-    },
-    {
-        id: 124513442,
-        title: "雪の日の窓辺",
-        artist: A.minato,
-        bookmarks: 3610,
-        views: 40200,
-        age: 12 * 24 * 60,
-        pages: 1,
-        key: "minato-8",
     },
     {
         id: 124518096,
@@ -196,10 +175,37 @@ const MORE_WORKS: Work[] = [
     },
 ];
 
+// Two from earlier years: what the App's Popular picks reaches and a search's newest pages don't.
+const YEAR = 365 * 24 * 60;
+export const OLDER_WORKS: Work[] = [
+    {
+        id: 98216040,
+        title: "虹が出た",
+        artist: A.minato,
+        bookmarks: 42300,
+        views: 388000,
+        age: 3 * YEAR,
+        pages: 3,
+        key: "minato-6",
+        manga: true,
+    },
+    {
+        id: 107340925,
+        title: "雪の日の窓辺",
+        artist: A.minato,
+        bookmarks: 28700,
+        views: 251000,
+        age: 2 * YEAR,
+        pages: 1,
+        key: "minato-8",
+    },
+];
+
+// What a search's newest pages hold.
 export const ALL_WORKS = [...WORKS, ...MORE_WORKS];
 
 export const byId = (id: number): Work => {
-    const w = ALL_WORKS.find((x) => x.id === id);
+    const w = [...ALL_WORKS, ...OLDER_WORKS].find((x) => x.id === id);
     if (!w) throw new Error(`No work ${id}`);
     return w;
 };

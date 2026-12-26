@@ -33,6 +33,7 @@ const GROUPS: { label: string; items: { label: string; icon: IconName; nav?: str
         label: m.nav_group_app({}, L),
         items: [
             { label: m.nav_downloads({}, L), icon: "download", badge: true },
+            { label: m.nav_schedules({}, L), icon: "clock", nav: "schedules" },
             { label: m.nav_settings({}, L), icon: "settings", nav: "settings" },
         ],
     },
@@ -158,6 +159,7 @@ const GROUPS: { label: string; items: { label: string; icon: IconName; nav?: str
     :global(.screen[data-nav="home"]) .item[data-nav="home"],
     :global(.screen[data-nav="search"]) .item[data-nav="search"],
     :global(.screen[data-nav="ranking"]) .item[data-nav="ranking"],
+    :global(.screen[data-nav="schedules"]) .item[data-nav="schedules"],
     :global(.screen[data-nav="settings"]) .item[data-nav="settings"] {
         background: var(--secondary);
         color: var(--secondary-foreground);

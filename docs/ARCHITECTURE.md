@@ -24,7 +24,7 @@ src/
   pages/              the home pages, 404, robots.txt and llms.txt; og/ draws the share cards (dev server only)
   layouts/Base.astro  <head>: SEO tags, JSON-LD, fonts, theme CSS, and the scripts that run before first paint
   components/         the page's sections; features/ holds the feature demos, shot/ the opening App screenshot
-  data/               project.ts: version, links, years; facts.ts: features and FAQ; works.ts: demo works
+  data/               project.ts: version, links, years; downloads.ts: each platform's files; facts.ts: features and FAQ; works.ts: demo works
   seo/                JSON-LD (WebSite, SoftwareApplication, author, FAQ)
   theme/              the seven seed colours; schemes.ts builds every palette at build time
   scripts/            browser scripts: theme engine, motion, sliders
@@ -47,11 +47,12 @@ art/                  brief.json: what each demo picture shows
 The App redrawn in HTML on a 1280×800 grid; `--u` is one unit of the grid. Sizes come from the App's source, not by eye.
 
 - **Parts.** `Window.astro` is the App's shell (sidebar, activity bar). Each file in `parts/` is one App component: `Card` ← `illust-card.tsx`, `FilterPanel` ← `filter-panel.tsx`, `SelectionBar` ← `selection-action-bar.tsx`, `Viewer` ← `illust-viewer`, `TemplateDialog` ← `template-edit-dialog.tsx`, and so on.
-- **Scenes.** `scenes/` holds Search, Rankings, Authors and Settings. A scene can have two pages (two `Page`s in a `Scene`, the one left marked `away`); Search starts from Home. The sidebar's highlight follows `data-nav` on `.screen`.
+- **Scenes.** `scenes/` holds Search, Rankings, Authors, Schedules and Settings. A scene can have two pages (two `Page`s in a `Scene`, the one left marked `away`); Search starts from Home. The sidebar's highlight follows `data-nav` on `.screen`.
 - **The pointer.** As each scene comes in, a virtual pointer acts out a flow. What it taps is what matters, and it hides while the mouse is over the screenshot.
     - Search: type a keyword and search, open the filter panel, sort by most bookmarked, exclude AI works, open a work and download it.
     - Rankings: switch to weekly and monthly, tick works, select all, download.
     - Authors: go from a user tag to the author's page, give a work two tags and bookmark it.
+    - Schedules: create a task for the weekly ranking, which runs at once and downloads its works.
     - Settings: insert the author into the file name template as a folder.
 - **State.** The HTML holds each scene's finished state. `reset()` returns to the start and `play()` acts it again.
 - **Timing.** Each scene shows for its own time (`DWELL` in `Shot.astro`), and the tabs move on only while the screenshot is in view. Hover or a background tab pauses them; a click or key stops them; reduced motion turns both the tour and the acting off.

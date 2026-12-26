@@ -1,0 +1,281 @@
+---
+// PixivBiu's schedules (pages/schedules): the title and New, then the tasks by kind of source
+// (features/schedules/components/schedule-list.tsx), each with its last works, how often it runs and its
+// switch. On entry New opens its panel (parts/SchedulePanel.astro), Rankings is chosen and set to Weekly,
+// and creating it closes the panel: the task's section makes room for itself, and the task runs at once.
+// It lists the works, then downloads them, counted down by Downloads in the sidebar. The HTML shows it
+// done, with its works and its next run. On the new task's row, [data-state] is what its second line
+// says; on its section, [data-gone] is not made yet.
+import { ARTISTS, byId } from "../../../data/works";
+import { around } from "../../../i18n/split";
+import { m } from "../../../paraglide/messages.js";
+import { until } from "../app";
+import type { AppIcon as IconName } from "../app-icons";
+import AppIcon from "../parts/AppIcon.astro";
+import Art from "../parts/Art.astro";
+import Page from "../parts/Page.astro";
+import Scene from "../parts/Scene.astro";
+import SchedulePanel from "../parts/SchedulePanel.astro";
+import SourceMark from "../parts/SourceMark.astro";
+import Switch from "../parts/Switch.astro";
+
+const { locale } = Astro.locals;
+const L = { locale };
+// The new task's works: the ranking's places.
+const COUNT = 50;
+interface Task {
+    name: string;
+    icon: IconName;
+    artist?: (typeof ARTISTS)[keyof typeof ARTISTS];
+    every: string;
+    // Minutes to its next run, from the site's fixed moment (app.ts), 20:00.
+    next: number;
+    works: number[];
+}
+const daily = m.schedules_every_day_at({ time: "03:00" }, L);
+const GROUPS: { title: string; added?: boolean; tasks: Task[] }[] = [
+    {
+        title: m.nav_group_personal({}, L),
+        tasks: [
+            {
+                name: m.schedules_following({}, L),
+                icon: "follow",
+                every: m.schedules_every_hour({}, L),
+                next: 24,
+                works: [124519107, 124518302, 124518421, 124518840, 124519532],
+            },
+            {
+                name: m.schedules_bookmarks({}, L),
+                icon: "heart",
+                every: daily,
+                next: 7 * 60,
+                works: [124518840, 124517980, 124518096, 124515601, 124513442],
+            },
+        ],
+    },
+    {
+        title: m.nav_ranking({}, L),
+        added: true,
+        tasks: [
+            {
+                name: `${m.ranking_period_week({}, L)} · ${m.schedules_top({ count: COUNT }, L)}`,
+                icon: "rank",
+                every: daily,
+                next: 7 * 60,
+                works: [124518421, 124516913, 124517655, 124519870, 124518840],
+            },
+        ],
+    },
+    {
+        title: m.schedules_source_user({}, L),
+        tasks: [
+            {
+                name: ARTISTS.minato.name,
+                icon: "user",
+                artist: ARTISTS.minato,
+                every: m.schedules_every_hours({ count: 6 }, L),
+                next: 2 * 60,
+                works: [124518302, 124519532, 124517980, 124516254, 124519870],
+            },
+        ],
+    },
+];
+const [listing, listed] = around(m.schedules_listing({ count: COUNT }, L), String(COUNT));
+---
+
+<Scene name="schedules">
+    <Page nav="schedules">
+        <header>
+            <h1>{m.schedules_title({}, L)}</h1>
+            <span class="new" data-new><AppIcon name="plus" size={14} />{m.schedules_new({}, L)}</span>
+        </header>
+        <div class="groups">
+            {
+                GROUPS.map((g) => (
+                    <div class="reveal" data-added={g.added}>
+                        <section>
+                            <h2>{g.title}</h2>
+                            <div class="sheet">
+                                {g.tasks.map((t) => (
+                                    <div class="row" data-state={g.added && "done"}>
+                                        <SourceMark icon={t.icon} artist={t.artist} runs={g.added} />
+                                        <div class="task">
+                                            <span class="name" lang={t.artist && "ja"}>{t.name}</span>
+                                            {g.added && (
+                                                <>
+                                                    <span class="status listing">{listing}<span data-listed>{COUNT}</span>{listed}</span>
+                                                    <span class="track"><i data-bar /></span>
+                                                </>
+                                            )}
+                                            <span class="status next">{until(t.next, locale)}</span>
+                                        </div>
+                                        {g.added && <span class="count"><span data-done>{COUNT}</span> / {COUNT}</span>}
+                                        <span class="works">{t.works.map((id) => <Art work={byId(id)} width={48} />)}</span>
+                                        <span class="every">{t.every}<AppIcon name="chevronDown" size={14} stroke={2} /></span>
+                                        <Switch on />
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    </div>
+                ))
+            }
+        </div>
+        <SchedulePanel count={COUNT} />
+    </Page>
+</Scene>
+
+<style>
+    /* PageHeader: the large title, New at the far end. */
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    h1 {
+        margin: 0;
+        font-size: calc(var(--u) * 48);
+        font-weight: 600;
+        line-height: 1;
+    }
+    /* Button, size sm. */
+    .new {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        height: calc(var(--u) * 28);
+        padding: 0 calc(var(--u) * 10);
+        border-radius: calc(var(--u) * 10);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: calc(var(--u) * 12.8);
+        font-weight: 500;
+        transition: scale 150ms var(--ease-standard);
+    }
+    .new[data-press] {
+        scale: 0.96;
+    }
+    .groups {
+        margin-top: calc(var(--u) * 16);
+    }
+    /* Presence: a section makes room for itself, then shows. */
+    .reveal {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 300ms var(--ease-emphasized);
+    }
+    .reveal[data-gone] {
+        grid-template-rows: 0fr;
+    }
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--u) * 12);
+        min-height: 0;
+        overflow: hidden;
+        transition: opacity 200ms var(--ease-standard) 150ms;
+    }
+    .reveal[data-gone] section {
+        opacity: 0;
+    }
+    h2 {
+        margin: 0;
+        padding: 0 calc(var(--u) * 4);
+        font-size: calc(var(--u) * 16);
+        font-weight: 600;
+        line-height: 1.5;
+    }
+    .sheet {
+        flex-shrink: 0;
+        margin-bottom: calc(var(--u) * 32);
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-low);
+    }
+    .row {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 16);
+        height: calc(var(--u) * 80);
+        padding: 0 calc(var(--u) * 18);
+    }
+    .row + .row {
+        border-top: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+    }
+    .task {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+        line-height: calc(var(--u) * 20);
+    }
+    .status {
+        margin-top: calc(var(--u) * 4);
+        color: var(--muted-foreground);
+        font-size: calc(var(--u) * 12);
+        font-variant-numeric: tabular-nums;
+        line-height: calc(var(--u) * 16);
+    }
+    .listing {
+        color: var(--primary);
+        font-weight: 500;
+    }
+    /* Progress, in the second line's place and as tall. */
+    .track {
+        height: calc(var(--u) * 4);
+        margin: calc(var(--u) * 11) 0 calc(var(--u) * 5);
+        border-radius: 999px;
+        background: var(--muted);
+        overflow: hidden;
+    }
+    .track i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+    }
+    .count {
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
+        font-size: calc(var(--u) * 12);
+        font-variant-numeric: tabular-nums;
+    }
+    .works {
+        display: flex;
+        gap: calc(var(--u) * 6);
+    }
+    .works :global(.art) {
+        width: calc(var(--u) * 48);
+        height: calc(var(--u) * 48);
+        border-radius: calc(var(--u) * 10);
+    }
+    /* The new task's second line, and what follows it, by its state. */
+    .row[data-state]:not([data-state="listing"]) .listing,
+    .row[data-state]:not([data-state="loading"]) :is(.track, .count),
+    .row[data-state]:not([data-state="done"]) :is(.next, .works) {
+        display: none;
+    }
+    .row[data-state="done"] .works {
+        animation: appear 300ms var(--ease-standard);
+    }
+    @keyframes appear {
+        from {
+            opacity: 0;
+        }
+    }
+    /* FrequencyMenu, quiet: as wide as its widest phrase, so the works line up. */
+    .every {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: calc(var(--u) * 4);
+        width: calc(var(--u) * 128);
+        padding-right: calc(var(--u) * 10);
+        color: var(--muted-foreground);
+        font-variant-numeric: tabular-nums;
+    }
+</style>

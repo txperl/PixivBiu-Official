@@ -1,0 +1,297 @@
+---
+// The panel a scheduled task is made in (features/schedules/components/create-schedule.tsx), under New:
+// the four sources, each fronted by its latest works (source-tiles.tsx), then the settings of the one
+// chosen, here a ranking. Shot.astro opens it ([data-open]), moves it from the sources to the settings
+// ([data-step]) and picks the period; the button says what pressing it sets off.
+import { ARTISTS, byId } from "../../../data/works";
+import { m } from "../../../paraglide/messages.js";
+import type { AppIcon as IconName } from "../app-icons";
+import AppIcon from "./AppIcon.astro";
+import Art from "./Art.astro";
+import Avatar from "./Avatar.astro";
+
+interface Props {
+    // How many works the new task downloads: the ranking's places.
+    count: number;
+}
+const { count } = Astro.props;
+const L = { locale: Astro.locals.locale };
+const SOURCES: { key: string; label: string; icon: IconName; works?: number[] }[] = [
+    { key: "following", label: m.schedules_following({}, L), icon: "follow", works: [124519107, 124518302, 124518421] },
+    { key: "bookmarks", label: m.schedules_bookmarks({}, L), icon: "heart", works: [124517980, 124518840, 124518096] },
+    { key: "ranking", label: m.nav_ranking({}, L), icon: "rank", works: [124516913, 124517655, 124519870] },
+    { key: "user", label: m.schedules_source_user({}, L), icon: "user" },
+];
+const AUTHORS = [ARTISTS.minato, ARTISTS.haru, ARTISTS.sora];
+const PERIODS = [
+    { key: "day", label: m.ranking_period_day({}, L) },
+    { key: "week", label: m.ranking_period_week({}, L) },
+    { key: "month", label: m.ranking_period_month({}, L) },
+];
+// RANKING_LIMITS.
+const PLACES = [50, 100, 200];
+---
+
+<div class="create" data-create data-step="form">
+    <div class="step tiles">
+        {
+            SOURCES.map((s) => (
+                <span class="tile" data-source={s.key}>
+                    <span class:list={["fan", { round: !s.works }]}>
+                        {s.works
+                            ? s.works.map((id) => <Art work={byId(id)} width={64} class="face" />)
+                            : AUTHORS.map((a) => <span class="face"><Avatar id={a.id} name={a.name} size={64} /></span>)}
+                    </span>
+                    <span class="source"><AppIcon name={s.icon} size={16} stroke={1.6} />{s.label}</span>
+                </span>
+            ))
+        }
+    </div>
+    <div class="step form">
+        <div class="head"><AppIcon name="chevronLeft" size={18} /><b>{m.nav_ranking({}, L)}</b></div>
+        <div class="row">
+            {m.schedules_ranking_period({}, L)}
+            <span class="seg" data-periods>{PERIODS.map((p) => <span class:list={{ on: p.key === "week" }} data-key={p.key}>{p.label}</span>)}</span>
+        </div>
+        <div class="row">
+            {m.schedules_ranking_board({}, L)}
+            <span class="field">{m.ranking_variant_all({}, L)}<AppIcon name="chevronDown" size={14} stroke={2} /></span>
+        </div>
+        <div class="row">
+            {m.schedules_ranking_size({}, L)}
+            <span class="seg">{PLACES.map((n) => <span class:list={{ on: n === count }}>{n}</span>)}</span>
+        </div>
+        <div class="row">
+            {m.schedules_frequency({}, L)}
+            <span class="field">{m.schedules_every_day_at({ time: "03:00" }, L)}<AppIcon name="chevronDown" size={14} stroke={2} /></span>
+        </div>
+        <span class="go" data-go>{m.schedules_create_download({ count }, L)}</span>
+    </div>
+</div>
+
+<style>
+    /* Popover, 8 under New, its right edge on the button's; as tall as its step. */
+    .create {
+        position: absolute;
+        top: calc(var(--u) * 74);
+        right: calc(var(--u) * 28);
+        z-index: 5;
+        width: calc(var(--u) * 380);
+        height: calc(var(--u) * 300);
+        border-radius: calc(var(--u) * 18);
+        background: var(--surface-mid);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
+            0 10px 15px -3px rgb(0 0 0 / 0.1),
+            0 4px 6px -4px rgb(0 0 0 / 0.1);
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        scale: 0.95;
+        transform-origin: top right;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard),
+            height 300ms var(--ease-emphasized),
+            visibility 0s 100ms;
+    }
+    .create[data-step="form"] {
+        height: calc(var(--u) * 328);
+    }
+    .create[data-open] {
+        opacity: 1;
+        visibility: visible;
+        scale: 1;
+        transition:
+            opacity 100ms var(--ease-standard),
+            scale 100ms var(--ease-standard),
+            height 300ms var(--ease-emphasized);
+    }
+    /* The steps, one over the other: the next slides in 12 from the right as it fades in. */
+    .step {
+        position: absolute;
+        inset: 0 0 auto;
+        transition:
+            opacity 200ms var(--ease-standard),
+            translate 200ms var(--ease-standard);
+    }
+    .create[data-step="tiles"] .form {
+        opacity: 0;
+        translate: calc(var(--u) * 12) 0;
+    }
+    .create[data-step="form"] .tiles {
+        opacity: 0;
+        transition: none;
+    }
+
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: calc(var(--u) * 4);
+        padding: calc(var(--u) * 8);
+    }
+    .tile {
+        --tile: var(--surface-mid);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(var(--u) * 16);
+        min-width: 0;
+        padding: calc(var(--u) * 24) calc(var(--u) * 8) calc(var(--u) * 16);
+        border-radius: calc(var(--u) * 14);
+        background: var(--tile);
+        transition:
+            background-color 150ms var(--ease-standard),
+            box-shadow 150ms var(--ease-standard);
+    }
+    .tile[data-hover] {
+        --tile: var(--secondary);
+        box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--primary);
+    }
+    /* The latest work in front, the next two fanned behind it, cut out by a ring of the tile's colour;
+       pointing at the tile spreads them. */
+    .fan {
+        position: relative;
+        width: calc(var(--u) * 64);
+        height: calc(var(--u) * 64);
+    }
+    .fan :global(.face) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: calc(var(--u) * 14);
+        box-shadow: 0 0 0 calc(var(--u) * 3) var(--tile);
+        transition:
+            translate 400ms var(--ease-spring-soft),
+            rotate 400ms var(--ease-spring-soft),
+            box-shadow 150ms var(--ease-standard);
+    }
+    .fan.round :global(.face) {
+        border-radius: 50%;
+    }
+    .fan :global(.avatar) {
+        box-shadow: none;
+    }
+    .fan :global(.face:nth-child(1)) {
+        z-index: 1;
+    }
+    .fan :global(.face:nth-child(2)) {
+        translate: -66% 0;
+        rotate: -6deg;
+        scale: 0.86;
+    }
+    .fan :global(.face:nth-child(3)) {
+        translate: 66% 0;
+        rotate: 6deg;
+        scale: 0.86;
+    }
+    .tile[data-hover] :global(.face:nth-child(1)) {
+        translate: 0 calc(var(--u) * -4);
+    }
+    .tile[data-hover] :global(.face:nth-child(2)) {
+        translate: -80% 0;
+        rotate: -9deg;
+    }
+    .tile[data-hover] :global(.face:nth-child(3)) {
+        translate: 80% 0;
+        rotate: 9deg;
+    }
+    .source {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 6);
+        font-weight: 500;
+        line-height: calc(var(--u) * 20);
+    }
+
+    .form {
+        padding: 0 calc(var(--u) * 16) calc(var(--u) * 16);
+    }
+    .head {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--u) * 15);
+        height: calc(var(--u) * 56);
+        font-size: calc(var(--u) * 15);
+    }
+    .head :global(.icon) {
+        margin-left: calc(var(--u) * -3);
+        color: var(--muted-foreground);
+    }
+    .head b {
+        font-weight: 500;
+    }
+    .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--u) * 16);
+        height: calc(var(--u) * 53);
+        border-top: 1px solid color-mix(in srgb, var(--foreground) 6%, transparent);
+        font-weight: 500;
+    }
+    /* Segmented: equal choices on a recessed track, the one made on a primary pill (its ::before, which
+       Shot.astro slides from the choice before). */
+    .seg {
+        display: inline-grid;
+        grid-auto-columns: 1fr;
+        grid-auto-flow: column;
+        padding: calc(var(--u) * 2);
+        border-radius: 999px;
+        background: var(--control);
+        color: var(--muted-foreground);
+        font-weight: 400;
+        text-align: center;
+        isolation: isolate;
+    }
+    .seg span {
+        position: relative;
+        min-width: calc(var(--u) * 36);
+        padding: 0 calc(var(--u) * 10);
+        line-height: calc(var(--u) * 28);
+        transition:
+            color 200ms var(--ease-emphasized),
+            scale 150ms var(--ease-standard);
+    }
+    .seg .on {
+        color: var(--primary-foreground);
+        font-weight: 500;
+    }
+    .seg .on::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 999px;
+        background: var(--primary);
+    }
+    /* FIELD_BUTTON: what opens the choices of a setting. */
+    .field {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--u) * 4);
+        height: calc(var(--u) * 32);
+        padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 14);
+        border-radius: 999px;
+        background: var(--control);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+    .go {
+        display: grid;
+        place-items: center;
+        height: calc(var(--u) * 36);
+        margin-top: calc(var(--u) * 8);
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition: scale 150ms var(--ease-standard);
+    }
+    .go[data-press],
+    .seg span[data-press] {
+        scale: 0.97;
+    }
+</style>

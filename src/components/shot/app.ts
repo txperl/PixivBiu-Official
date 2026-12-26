@@ -1,6 +1,7 @@
 import { formatDistance } from "date-fns";
 import { ja, zhCN, zhTW } from "date-fns/locale";
 import type { Locale } from "../../i18n/locales";
+import { m } from "../../paraglide/messages.js";
 
 // PixivBiu's own formatting (frontend/src/lib/format.ts), so the screenshot counts as the App does.
 export function formatCount(n: number): string {
@@ -34,3 +35,9 @@ const DATE_LOCALES = { en: undefined, "zh-CN": zhCN, "zh-TW": zhTW, ja } as cons
 const NOW = new Date(2026, 0, 1, 20);
 export const ago = (minutes: number, locale: Locale): string =>
     formatDistance(new Date(NOW.getTime() - minutes * 60_000), NOW, { addSuffix: true, locale: DATE_LOCALES[locale] });
+
+// "in 7 h": when a scheduled task runs next (features/schedules/schedule-text.ts untilText).
+export const until = (minutes: number, locale: Locale): string =>
+    minutes < 60
+        ? m.schedules_in_minutes({ count: minutes }, { locale })
+        : m.schedules_in_hours({ count: Math.round(minutes / 60) }, { locale });

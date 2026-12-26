@@ -1,5 +1,5 @@
 ---
-// Mirrors the opening.
+// Mirrors the opening: its tagline and buttons.
 import logo from "../assets/logo.png";
 import { LINKS } from "../data/project";
 import { m } from "../paraglide/messages.js";
@@ -12,10 +12,7 @@ const L = { locale: Astro.locals.locale };
 <section class="closing" data-reveal>
     <div class="brand-id">
         <img src={logo.src} alt="" width="56" height="56" />
-        <div>
-            <h2>{m.closing_title({}, L)}</h2>
-            <p>{m.closing_desc({}, L)}</p>
-        </div>
+        <h2>{m.hero_tagline({}, L)}</h2>
     </div>
     <div class="cta-row">
         <DesktopButton />
@@ -39,12 +36,6 @@ const L = { locale: Astro.locals.locale };
         font-weight: 500;
         letter-spacing: -0.02em;
         line-height: 1.25;
-    }
-    p {
-        margin: 4px 0 0;
-        font-size: 15px;
-        color: var(--muted-foreground);
-        text-wrap: balance;
     }
     img {
         transition: transform 620ms var(--ease-spring);
